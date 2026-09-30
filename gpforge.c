@@ -781,90 +781,63 @@ void gpf_gui_redraw(void)
 	update_lint_count();
 }
 
-/*
- * Remembers the selection for the block, so that switching back to the block
- * with the selector puts it back.  A glyph picked out of the accented letters
- * strip is often in another block, 'Č' picked while browsing 'C', and it is
- * remembered for the block being browsed, next to the glyph the table has
- * selected.
- */
-static void remember_sel(uint32_t code, int follow)
+static struct gpf_block_sel *block_sel(const struct gpf_ucode_block *block)
 {
-	const struct gpf_ucode_block *blocks = gpf_gui_blocks();
-	struct gpf_block_sel sel;
-	size_t i;
-	int idx;
+	return &gui.block_sels[block->idx];
+}
 
-	if (!blocks)
+/*
+ * Remembers the selection for the current block, so that switching back to
+ * it with the selector puts it back.  A glyph picked out of the accented
+ * letters strip is often in another block, 'Č' picked while browsing 'C', and
+ * it is remembered next to the glyph the table has selected.
+ */
+static void remember_sel(uint32_t code)
+{
+	const struct gpf_ucode_block *block = gpf_gui_block();
+	struct gpf_block_sel *sel;
+
+	if (!block)
 		return;
 
-	idx = follow ? gpf_blocks_find(blocks, code) : (int)gui.block;
-	if (idx < 0 || (size_t)idx >= gp_vec_len(blocks))
-		return;
-
-	sel.min = blocks[idx].min;
-	sel.code = code;
+	sel = block_sel(block);
+	sel->code = code;
 
 	/* a strip pick outside of the block keeps the table selection */
-	if (code >= blocks[idx].min && code <= blocks[idx].max)
-		sel.table = code;
-	else
-		sel.table = blocks[idx].min;
-
-	for (i = 0; i < gp_vec_len(gui.block_sels); i++) {
-		struct gpf_block_sel *cur = &gui.block_sels[i];
-
-		if (cur->min != sel.min)
-			continue;
-
-		if (sel.table != code)
-			sel.table = cur->table;
-
-		*cur = sel;
-		return;
-	}
-
-	if (!gui.block_sels)
-		gui.block_sels = gp_vec_new(0, sizeof(struct gpf_block_sel));
-
-	if (gui.block_sels)
-		GP_VEC_APPEND(gui.block_sels, sel);
+	if (code >= block->min && code <= block->max)
+		sel->table = code;
+	else if (sel->table < block->min)
+		sel->table = block->min;
 }
 
 /*
  * Selects what was selected in a block last, or its first codepoint when
- * nothing was.  A remembered glyph that is out of the block, which was
- * redefined since, does not count.
+ * nothing was.
  */
 static void restore_sel(const struct gpf_ucode_block *block)
 {
-	size_t i;
+	struct gpf_block_sel sel = *block_sel(block);
 
-	for (i = 0; i < gp_vec_len(gui.block_sels); i++) {
-		struct gpf_block_sel sel = gui.block_sels[i];
-
-		if (sel.min != block->min || sel.table > block->max)
-			continue;
-
-		gpf_gui_select(sel.table);
-
-		if (sel.code != sel.table)
-			gpf_gui_select_keep(sel.code);
-
+	if (sel.table < block->min) {
+		gpf_gui_select(block->min);
 		return;
 	}
 
-	gpf_gui_select(block->min);
+	gpf_gui_select(sel.table);
+
+	if (sel.code != sel.table)
+		gpf_gui_select_keep(sel.code);
 }
 
 static void select_code(uint32_t code, int follow)
 {
 	gui.code = code;
 
-	remember_sel(code, follow);
-
+	/* the table pick may page to another block, gui.block follows it */
 	if (follow)
 		gpf_browser_show_sel();
+
+	remember_sel(code);
 
 	gpf_gui_redraw();
 }
@@ -1516,8 +1489,7 @@ static void font_set(struct gpf_font *font, const char *path, char *save_path)
 	gpf_gui_set_dirty(0);
 
 	/* the selections were in the blocks of the previous font */
-	gp_vec_free(gui.block_sels);
-	gui.block_sels = NULL;
+	memset(gui.block_sels, 0, sizeof(gui.block_sels));
 
 	gui.variant = GPF_MONO;
 	gui.code = 'A';

@@ -32,12 +32,23 @@ struct gpf_ucode_block {
 	 * Filled in a font's block list only, always zero in gpf_ucode_blocks.
 	 */
 	unsigned int coverage;
+	/**
+	 * @brief The index of the block in gpf_ucode_blocks.
+	 *
+	 * Filled in a font's block list only, always zero in gpf_ucode_blocks.
+	 */
+	unsigned int idx;
 };
+
+/**
+ * @brief The number of blocks in gpf_ucode_blocks, the terminator included.
+ */
+#define GPF_UCODE_BLOCKS 165
 
 /**
  * @brief A NULL name terminated array of unicode blocks.
  */
-extern const struct gpf_ucode_block gpf_ucode_blocks[];
+extern const struct gpf_ucode_block gpf_ucode_blocks[GPF_UCODE_BLOCKS];
 
 /**
  * @brief Looks up the preview sample text for a unicode block.

@@ -31,9 +31,10 @@
  *        switched to again.
  */
 struct gpf_block_sel {
-	/** @brief The block, by its first codepoint: indices move on a rebuild. */
-	uint32_t min;
-	/** @brief The glyph selected in its table. */
+	/**
+	 * @brief The glyph selected in its table, below the block start when
+	 *        nothing was.
+	 */
 	uint32_t table;
 	/**
 	 * @brief The glyph selected, the table one or one picked from the
@@ -62,8 +63,11 @@ struct gpf_gui {
 	struct gpf_ucode_block *block_list;
 	/** @brief The index of the block being browsed. */
 	unsigned int block;
-	/** @brief The glyph selected last in each block, see gpf_gui_select(). */
-	struct gpf_block_sel *block_sels;
+	/**
+	 * @brief The glyph selected last in each block, indexed as
+	 *        gpf_ucode_blocks, see gpf_gui_select().
+	 */
+	struct gpf_block_sel block_sels[GPF_UCODE_BLOCKS];
 	/** @brief The pixel multiplier the table glyphs are drawn with. */
 	unsigned int zoom;
 	/** @brief The same for the glyph on the canvas, 0 until it is fitted. */
