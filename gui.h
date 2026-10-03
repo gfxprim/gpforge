@@ -8,9 +8,9 @@
  *
  * The state is one global, gui, and the functions here, implemented in
  * gpforge.c, are the funnels the widgets change it through: selecting, editing
- * and redrawing.  The widgets themselves have
- * headers of their own, see browser.h, canvas.h, preview.h and cell.h, and so
- * do the dialogs.
+ * and redrawing.  The widgets themselves have headers of their own, see
+ * glyph_browser.h, glyph_canvas.h, glyph_preview.h, glyph_variant.h,
+ * glyph_accents.h and glyph_cell.h, and so do the dialogs.
  *
  * The editor runs with no font open, gpf_gui::font is NULL then, and it is the
  * GUI that checks for it, never the model.
@@ -71,7 +71,7 @@ struct gpf_gui {
 	/** @brief The pixel multiplier the table glyphs are drawn with. */
 	unsigned int zoom;
 	/** @brief The same for the glyph on the canvas, 0 until it is fitted. */
-	unsigned int canvas_zoom;
+	unsigned int glyph_canvas_zoom;
 
 	/** @brief The column of the pixel the keyboard edits. */
 	int cur_col;
@@ -81,7 +81,7 @@ struct gpf_gui {
 	int in_stroke;
 	/** @brief The value the stroke paints. */
 	int paint_val;
-	/** @brief A metric being dragged instead, see canvas.c. */
+	/** @brief A metric being dragged instead, see glyph_canvas.c. */
 	int drag;
 	/** @brief The column the drag is at. */
 	int drag_col;
@@ -93,14 +93,9 @@ struct gpf_gui {
 	/** @brief Copy the edits of a letter into its accented forms. */
 	int update;
 	/** @brief The page the browser is at; it pages rather than scrolls. */
-	unsigned int browser_page;
-	/** @brief The first cell of the accented letters strip, which scrolls. */
-	unsigned int deps_off;
-	/** @brief The letter or the mark the strip lists, so that the offset
-	 *         resets. */
-	uint32_t deps_anchor;
+	unsigned int glyph_browser_page;
 	/** @brief Turn to the page with the selection on the next draw. */
-	int browser_follow;
+	int glyph_browser_follow;
 
 	/**
 	 * @brief The glyph copied last, the ink and the metrics.
@@ -115,24 +110,24 @@ struct gpf_gui {
 	/** @brief The widget uids of the layout. */
 	gp_htable *uids;
 
-	/** @brief The glyph canvas, see canvas.h. */
-	gp_widget *canvas;
-	/** @brief The glyph table, see browser.h. */
-	gp_widget *browser;
-	/** @brief The sample text, see preview.h. */
-	gp_widget *preview;
-	/** @brief The variant strip, see preview.h. */
-	gp_widget *strip;
+	/** @brief The glyph canvas, see glyph_canvas.h. */
+	gp_widget *glyph_canvas;
+	/** @brief The glyph table, see glyph_browser.h. */
+	gp_widget *glyph_browser;
+	/** @brief The sample text, see glyph_preview.h. */
+	gp_widget *glyph_preview;
+	/** @brief The variant strip, see glyph_variant.h. */
+	gp_widget *glyph_variant;
 	/** @brief The status line, what the selected glyph resolves to. */
 	gp_widget *status;
 	/** @brief The block selector. */
 	gp_widget *blocks;
 	/** @brief The canvas zoom spinner. */
-	gp_widget *canvas_zoom_widget;
+	gp_widget *glyph_canvas_zoom_widget;
 	/** @brief The family name and size. */
 	gp_widget *family_label;
-	/** @brief The accented letters strip, see preview.h. */
-	gp_widget *deps;
+	/** @brief The accented letters strip, see glyph_accents.h. */
+	gp_widget *glyph_accents;
 	/** @brief The glyph metrics, editable. */
 	gp_widget *advance_widget;
 	gp_widget *bearing_x_widget;
@@ -140,7 +135,7 @@ struct gpf_gui {
 	/** @brief The block's first codepoint, in hex, editable. */
 	gp_widget *block_start;
 	/** @brief The line the user types to see it in the preview. */
-	gp_widget *preview_text;
+	gp_widget *glyph_preview_text;
 	/** @brief Which of the three rules the preview draws over its text. */
 	int rule_underline;
 	int rule_strike;
@@ -263,7 +258,7 @@ gp_pixel gpf_gui_back_color(gp_widget *self);
  *
  * @param zoom The pixel multiplier, at least one.
  */
-void gpf_gui_set_canvas_zoom(unsigned int zoom);
+void gpf_gui_set_glyph_canvas_zoom(unsigned int zoom);
 
 /**
  * @brief Makes the block selector follow the table.

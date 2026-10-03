@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Cyril Hrubis <metan@ucw.cz>
  */
 /**
- * @file canvas.h
+ * @file glyph_canvas.h
  * @brief The glyph canvas.
  *
  * There is no bounding box to manage: the canvas is the line box and the
@@ -14,8 +14,8 @@
  * ink, so that setting a pixel at the edge of the glyph does not move the view
  * out from under the next click.
  */
-#ifndef GPFORGE_CANVAS_H
-#define GPFORGE_CANVAS_H
+#ifndef GPFORGE_GLYPH_CANVAS_H
+#define GPFORGE_GLYPH_CANVAS_H
 
 #include <widgets/gp_widgets.h>
 
@@ -30,7 +30,7 @@
  *
  * @param self The canvas pixmap widget.
  */
-void gpf_canvas_draw(gp_widget *self);
+void gpf_glyph_canvas_draw(gp_widget *self);
 
 /**
  * @brief Handles an input event on the canvas.
@@ -44,6 +44,6 @@ void gpf_canvas_draw(gp_widget *self);
  * @param ev An input event.
  * @return Non-zero when the event was handled.
  */
-int gpf_canvas_input(gp_event *ev);
+int gpf_glyph_canvas_input(gp_event *ev);
 
-#endif /* GPFORGE_CANVAS_H */
+#endif /* GPFORGE_GLYPH_CANVAS_H */

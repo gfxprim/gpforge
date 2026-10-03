@@ -24,7 +24,7 @@
    {"type": "hbox", "align": "fill", "border": "none", "widgets": [
      {"type": "vbox", "align": "fill", "border": "none", "widgets": [
        {"type": "pixmap", "w": "0px 4pad 20asc", "h": "0px 4pad 24asc",
-        "align": "fill", "uid": "canvas", "on_event": "canvas_on_event"},
+        "align": "fill", "uid": "glyph_canvas", "on_event": "glyph_canvas_on_event"},
        {"type": "hbox", "halign": "fill", "border": "none", "widgets": [
          {"type": "button", "label": "U", "btype": "rotate_ccw", "halign": "fill", "uid": "undo",
           "on_event": "undo_on_event"},
@@ -41,8 +41,8 @@
          {"type": "button", "btype": "down", "halign": "fill", "on_event": "move_down_on_event"},
          {"type": "button", "btype": "mirror_h", "halign": "fill", "on_event": "flip_h_on_event"},
          {"type": "button", "btype": "mirror_v", "halign": "fill", "on_event": "flip_v_on_event"},
-         {"type": "spinner", "min": 1, "max": 64, "val": 1, "uid": "canvas_zoom",
-          "on_event": "canvas_zoom_on_event"}
+         {"type": "spinner", "min": 1, "max": 64, "val": 1, "uid": "glyph_canvas_zoom",
+          "on_event": "glyph_canvas_zoom_on_event"}
        ]}
      ], "cell-fill": "1, 0"},
      {"type": "vbox", "align": "fill", "border": "none", "widgets": [
@@ -61,10 +61,10 @@
           "on_event": "zoom_on_event"}
        ], "cell-fill": "2 * 0, 3*4, 0"},
        {"type": "pixmap", "w": "0px 4pad 32asc", "h": "0px 4pad 22asc",
-        "align": "fill", "uid": "browser", "on_event": "browser_on_event"},
+        "align": "fill", "uid": "glyph_browser", "on_event": "glyph_browser_on_event"},
        {"type": "hbox", "align": "fill", "border": "none", "widgets": [
         {"type": "pixmap", "w": "0px 4pad 30asc", "h": "0px 2pad 7asc",
-         "align": "fill", "uid": "deps", "on_event": "deps_on_event"},
+         "align": "fill", "uid": "glyph_accents", "on_event": "glyph_accents_on_event"},
         {"type": "checkbox", "label": "update", "uid": "update",
          "on_event": "update_on_event"}
        ]}
@@ -84,19 +84,19 @@
        "on_event": "advance_on_event", "halign": "fill"}
       ]
      },
-     {"type": "pixmap", "w": "0px 8pad 26asc", "h": "0px 2pad 5asc", "uid": "strip",
-      "on_event": "strip_on_event"},
+     {"type": "pixmap", "w": "0px 8pad 26asc", "h": "0px 2pad 5asc", "uid": "glyph_variant",
+      "on_event": "glyph_variant_on_event"},
      {"type": "button", "btype": "clear", "align": "fill", "on_event": "glyph_clear_on_event"}
    ]},
    {"type": "hbox", "halign": "fill", "border": "none", "widgets": [
-     {"type": "tbox", "uid": "preview_text", "len": 40, "halign": "fill",
-      "help": "preview text", "on_event": "preview_text_on_event"},
+     {"type": "tbox", "uid": "glyph_preview_text", "len": 40, "halign": "fill",
+      "help": "preview text", "on_event": "glyph_preview_text_on_event"},
      {"type": "checkbox", "label": "underline", "on_event": "rule_under_on_event"},
      {"type": "checkbox", "label": "line through", "on_event": "rule_strike_on_event"},
      {"type": "checkbox", "label": "overline", "on_event": "rule_over_on_event"}
    ], "cell-fill": "1, 0, 0, 0"},
    {"type": "pixmap", "w": "0px 4pad 40asc", "h": "160px", "align": "fill",
-    "uid": "preview", "on_event": "preview_on_event"},
+    "uid": "glyph_preview", "on_event": "glyph_preview_on_event"},
    {"type": "label", "uid": "lint", "text": "",
     "tattr": "mono|left", "halign": "fill"}
   ], "cell-fill": "0, 1, 0, 0, 1, 0"

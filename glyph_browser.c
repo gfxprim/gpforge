@@ -8,11 +8,11 @@
 #include <gfxprim.h>
 
 #include "gui.h"
-#include "browser.h"
-#include "cell.h"
+#include "glyph_browser.h"
+#include "glyph_cell.h"
 
 struct grid {
-	struct gpf_cell cell;
+	struct gpf_glyph_cell cell;
 	unsigned int cols, rows;
 	unsigned int page_cells;
 	/* the block being shown and where we are in it */
@@ -29,25 +29,25 @@ static int geometry(struct grid *self, gp_pixmap *p)
 	if (!self->block)
 		return 1;
 
-	gpf_cell_init(&self->cell, ctx, 0);
+	gpf_glyph_cell_init(&self->cell, ctx, 0);
 
-	self->cell.bg = gpf_gui_back_color(gui.browser);
+	self->cell.bg = gpf_gui_back_color(gui.glyph_browser);
 
 	self->cols = GPF_MAX(1u, p->w / self->cell.w);
 	self->rows = GPF_MAX(1u, p->h / self->cell.h);
 	self->page_cells = self->cols * self->rows;
 
-	gpf_cell_center(&self->cell, p, self->cols, self->rows);
+	gpf_glyph_cell_center(&self->cell, p, self->cols, self->rows);
 
 	self->cnt = gpf_block_glyphs(self->block);
-	self->first = gui.browser_page * self->page_cells;
+	self->first = gui.glyph_browser_page * self->page_cells;
 
 	return 0;
 }
 
-void gpf_browser_show_sel(void)
+void gpf_glyph_browser_show_sel(void)
 {
-	gp_pixmap *p = gp_widget_pixmap_get(gui.browser);
+	gp_pixmap *p = gp_widget_pixmap_get(gui.glyph_browser);
 	const struct gpf_ucode_block *blocks = gpf_gui_blocks();
 	struct grid grid;
 	int idx;
@@ -66,10 +66,10 @@ void gpf_browser_show_sel(void)
 	if (gui.code < grid.block->min || gui.code > grid.block->max)
 		return;
 
-	gui.browser_page = (gui.code - grid.block->min) / grid.page_cells;
+	gui.glyph_browser_page = (gui.code - grid.block->min) / grid.page_cells;
 }
 
-void gpf_browser_draw(gp_widget *self)
+void gpf_glyph_browser_draw(gp_widget *self)
 {
 	gp_pixmap *p = gp_widget_pixmap_get(self);
 	const gp_widget_render_ctx *ctx = gp_widgets_render_ctx();
@@ -84,9 +84,9 @@ void gpf_browser_draw(gp_widget *self)
 	if (!gui.font)
 		return;
 
-	if (gui.browser_follow) {
-		gui.browser_follow = 0;
-		gpf_browser_show_sel();
+	if (gui.glyph_browser_follow) {
+		gui.glyph_browser_follow = 0;
+		gpf_glyph_browser_show_sel();
 	}
 
 	if (geometry(&grid, p))
@@ -98,20 +98,20 @@ void gpf_browser_draw(gp_widget *self)
 		if (idx >= grid.cnt)
 			break;
 
-		gpf_cell_draw(p, ctx, &grid.cell,
-		              (cell % grid.cols) * grid.cell.w,
-		              (cell / grid.cols) * grid.cell.h,
-		              grid.block->min + idx);
+		gpf_glyph_cell_draw(p, ctx, &grid.cell,
+		                    (cell % grid.cols) * grid.cell.w,
+		                    (cell / grid.cols) * grid.cell.h,
+		                    grid.block->min + idx);
 	}
 
-	gpf_cell_grid(p, ctx, &grid.cell, grid.cols,
-	              (cell + grid.cols - 1) / grid.cols);
+	gpf_glyph_cell_grid(p, ctx, &grid.cell, grid.cols,
+	                    (cell + grid.cols - 1) / grid.cols);
 }
 
-static void redraw_browser(void)
+static void redraw_glyph_browser(void)
 {
-	gpf_browser_draw(gui.browser);
-	gp_widget_redraw(gui.browser);
+	gpf_glyph_browser_draw(gui.glyph_browser);
+	gp_widget_redraw(gui.glyph_browser);
 }
 
 /*
@@ -121,9 +121,9 @@ static void redraw_browser(void)
  */
 static uint32_t block_offs[GPF_UCODE_BLOCKS];
 
-void gpf_browser_save_page(void)
+void gpf_glyph_browser_save_page(void)
 {
-	gp_pixmap *p = gp_widget_pixmap_get(gui.browser);
+	gp_pixmap *p = gp_widget_pixmap_get(gui.glyph_browser);
 	struct grid grid;
 
 	if (!p || geometry(&grid, p))
@@ -132,9 +132,9 @@ void gpf_browser_save_page(void)
 	block_offs[grid.block->idx] = grid.first;
 }
 
-void gpf_browser_restore_page(void)
+void gpf_glyph_browser_restore_page(void)
 {
-	gp_pixmap *p = gp_widget_pixmap_get(gui.browser);
+	gp_pixmap *p = gp_widget_pixmap_get(gui.glyph_browser);
 	struct grid grid;
 	uint32_t off;
 
@@ -143,12 +143,12 @@ void gpf_browser_restore_page(void)
 
 	off = GPF_MIN(block_offs[grid.block->idx], grid.cnt - 1);
 
-	gui.browser_page = off / grid.page_cells;
+	gui.glyph_browser_page = off / grid.page_cells;
 
-	redraw_browser();
+	redraw_glyph_browser();
 }
 
-void gpf_browser_reset(void)
+void gpf_glyph_browser_reset(void)
 {
 	memset(block_offs, 0, sizeof(block_offs));
 }
@@ -160,7 +160,7 @@ void gpf_browser_reset(void)
  */
 static void move_sel(int delta)
 {
-	gp_pixmap *p = gp_widget_pixmap_get(gui.browser);
+	gp_pixmap *p = gp_widget_pixmap_get(gui.glyph_browser);
 	struct grid grid;
 	long idx;
 
@@ -189,9 +189,9 @@ static void move_sel(int delta)
  */
 static void turn_page(int delta)
 {
-	gp_pixmap *p = gp_widget_pixmap_get(gui.browser);
+	gp_pixmap *p = gp_widget_pixmap_get(gui.glyph_browser);
 	struct grid grid;
-	long page = (long)gui.browser_page + delta;
+	long page = (long)gui.glyph_browser_page + delta;
 	long pages;
 
 	if (!p || geometry(&grid, p))
@@ -202,14 +202,14 @@ static void turn_page(int delta)
 	if (page < 0 || page >= pages)
 		return;
 
-	gui.browser_page = page;
+	gui.glyph_browser_page = page;
 
-	redraw_browser();
+	redraw_glyph_browser();
 }
 
 static void select_at(gp_coord x, gp_coord y)
 {
-	gp_pixmap *p = gp_widget_pixmap_get(gui.browser);
+	gp_pixmap *p = gp_widget_pixmap_get(gui.glyph_browser);
 	struct grid grid;
 	int cell;
 	uint32_t idx;
@@ -217,7 +217,7 @@ static void select_at(gp_coord x, gp_coord y)
 	if (!p || geometry(&grid, p))
 		return;
 
-	cell = gpf_cell_at(&grid.cell, grid.cols, grid.rows, x, y);
+	cell = gpf_glyph_cell_at(&grid.cell, grid.cols, grid.rows, x, y);
 	if (cell < 0)
 		return;
 
@@ -227,9 +227,9 @@ static void select_at(gp_coord x, gp_coord y)
 		gpf_gui_select(grid.block->min + idx);
 }
 
-int gpf_browser_input(gp_event *ev)
+int gpf_glyph_browser_input(gp_event *ev)
 {
-	gp_pixmap *p = gp_widget_pixmap_get(gui.browser);
+	gp_pixmap *p = gp_widget_pixmap_get(gui.glyph_browser);
 	struct grid grid;
 	unsigned int cols = 16, page = 128;
 

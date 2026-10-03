@@ -9,7 +9,7 @@
 
 #include "edit.h"
 #include "gui.h"
-#include "canvas.h"
+#include "glyph_canvas.h"
 
 #define MARGIN 2
 /* columns of room around the cell, for ink that reaches outside of it */
@@ -73,10 +73,10 @@ static void geometry(struct canvas *self, gp_pixmap *p)
 	 * spinner takes it from there, so that a dense display can be dialed
 	 * up without the glyph starting out microscopic.
 	 */
-	if (!gui.canvas_zoom)
-		gpf_gui_set_canvas_zoom(GPF_MAX(1, GPF_MIN(zx, zy)));
+	if (!gui.glyph_canvas_zoom)
+		gpf_gui_set_glyph_canvas_zoom(GPF_MAX(1, GPF_MIN(zx, zy)));
 
-	self->zoom = gui.canvas_zoom;
+	self->zoom = gui.glyph_canvas_zoom;
 
 	/* centred in what the rulers leave */
 	self->ox = self->rule_w +
@@ -128,7 +128,7 @@ static int hit(const struct canvas *self, int x, int y, int *col, int *height)
  */
 static gp_pixel grid_color(const gp_widget_render_ctx *ctx)
 {
-	if (gui.canvas && gui.canvas->focused)
+	if (gui.glyph_canvas && gui.glyph_canvas->focused)
 		return gp_widgets_color(ctx, GP_WIDGETS_COL_BG);
 
 	return gp_widgets_color(ctx, GP_WIDGETS_COL_FG);
@@ -230,7 +230,7 @@ static int draw_pos(gp_pixmap *p, const gp_widget_render_ctx *ctx)
 	return MARGIN + gp_print(p, ctx->font_mono, MARGIN, MARGIN,
 	                         GP_ALIGN_RIGHT | GP_VALIGN_BELOW,
 	                         gp_widgets_color(ctx, GP_WIDGETS_COL_TEXT),
-	                         gpf_gui_back_color(gui.canvas), "%*i,%-*i",
+	                         gpf_gui_back_color(gui.glyph_canvas), "%*i,%-*i",
 	                         RULE_CHARS, gui.cur_col,
 	                         RULE_CHARS, gui.cur_height);
 }
@@ -262,7 +262,7 @@ static void draw_rulers(const struct canvas *self, gp_pixmap *p,
 {
 	const gp_text_style *font = ctx->font_mono;
 	gp_pixel fg = gp_widgets_color(ctx, GP_WIDGETS_COL_TEXT);
-	gp_pixel bg = gpf_gui_back_color(gui.canvas);
+	gp_pixel bg = gpf_gui_back_color(gui.glyph_canvas);
 	int num_w = gp_text_max_width(font, RULE_CHARS);
 	int step, i;
 
@@ -294,7 +294,7 @@ static void draw_rulers(const struct canvas *self, gp_pixmap *p,
 	}
 }
 
-void gpf_canvas_draw(gp_widget *self)
+void gpf_glyph_canvas_draw(gp_widget *self)
 {
 	gp_pixmap *p = gp_widget_pixmap_get(self);
 	const gp_widget_render_ctx *ctx = gp_widgets_render_ctx();
@@ -305,7 +305,7 @@ void gpf_canvas_draw(gp_widget *self)
 	if (!p)
 		return;
 
-	gp_fill(p, gpf_gui_back_color(gui.canvas));
+	gp_fill(p, gpf_gui_back_color(gui.glyph_canvas));
 
 	/* no font open, an empty canvas is the whole of it */
 	if (!gui.font)
@@ -403,7 +403,7 @@ static void drag_to(int col)
 
 static int press(int x, int y)
 {
-	gp_pixmap *p = gp_widget_pixmap_get(gui.canvas);
+	gp_pixmap *p = gp_widget_pixmap_get(gui.glyph_canvas);
 	struct canvas canvas;
 	struct gpf_resolved res;
 	int col, height, set;
@@ -450,7 +450,7 @@ static int press(int x, int y)
 
 static int motion(int x, int y)
 {
-	gp_pixmap *p = gp_widget_pixmap_get(gui.canvas);
+	gp_pixmap *p = gp_widget_pixmap_get(gui.glyph_canvas);
 	struct canvas canvas;
 	int col, height;
 
@@ -478,7 +478,7 @@ static int motion(int x, int y)
  */
 static int hover(int x, int y)
 {
-	gp_pixmap *p = gp_widget_pixmap_get(gui.canvas);
+	gp_pixmap *p = gp_widget_pixmap_get(gui.glyph_canvas);
 	struct canvas canvas;
 	int col, height;
 
@@ -496,8 +496,8 @@ static int hover(int x, int y)
 	gui.cur_col = col;
 	gui.cur_height = height;
 
-	gpf_canvas_draw(gui.canvas);
-	gp_widget_redraw(gui.canvas);
+	gpf_glyph_canvas_draw(gui.glyph_canvas);
+	gp_widget_redraw(gui.glyph_canvas);
 
 	return 1;
 }
@@ -537,7 +537,7 @@ static int toggle_cursor(void)
 
 static int move_cursor(int dx, int dy)
 {
-	gp_pixmap *p = gp_widget_pixmap_get(gui.canvas);
+	gp_pixmap *p = gp_widget_pixmap_get(gui.glyph_canvas);
 	struct canvas canvas;
 
 	if (!p)
@@ -550,8 +550,8 @@ static int move_cursor(int dx, int dy)
 	gui.cur_height = GPF_MAX(canvas.bottom + 1,
 	                         GPF_MIN(canvas.top, gui.cur_height + dy));
 
-	gpf_canvas_draw(gui.canvas);
-	gp_widget_redraw(gui.canvas);
+	gpf_glyph_canvas_draw(gui.glyph_canvas);
+	gp_widget_redraw(gui.glyph_canvas);
 
 	return 1;
 }
@@ -569,14 +569,14 @@ static int shift_ink(int dx, int dy)
 
 static int zoom(int wheel)
 {
-	gpf_gui_set_canvas_zoom(gui.canvas_zoom + wheel);
-	gpf_canvas_draw(gui.canvas);
-	gp_widget_redraw(gui.canvas);
+	gpf_gui_set_glyph_canvas_zoom(gui.glyph_canvas_zoom + wheel);
+	gpf_glyph_canvas_draw(gui.glyph_canvas);
+	gp_widget_redraw(gui.glyph_canvas);
 
 	return 1;
 }
 
-int gpf_canvas_input(gp_event *ev)
+int gpf_glyph_canvas_input(gp_event *ev)
 {
 	int shift, alt;
 

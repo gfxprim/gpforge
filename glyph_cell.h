@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Cyril Hrubis <metan@ucw.cz>
  */
 /**
- * @file cell.h
+ * @file glyph_cell.h
  * @brief A glyph cell rendering.
  *
  * One glyph cell: the codepoint, then the character as the widget font draws
@@ -14,8 +14,8 @@
  * The middle line is a reference: what the letter is supposed to look like,
  * from a font that is not the one being edited, right above the one that is.
  */
-#ifndef GPFORGE_CELL_H
-#define GPFORGE_CELL_H
+#ifndef GPFORGE_GLYPH_CELL_H
+#define GPFORGE_GLYPH_CELL_H
 
 #include <gfxprim.h>
 
@@ -24,9 +24,9 @@
 /**
  * @brief A glyph cell geometry.
  *
- * Filled in by gpf_cell_init(), the same for every cell of a grid.
+ * Filled in by gpf_glyph_cell_init(), the same for every cell of a grid.
  */
-struct gpf_cell {
+struct gpf_glyph_cell {
 	/** @brief The cell size in pixels. */
 	unsigned int w, h;
 	/** @brief The height of the codepoint line at the top. */
@@ -45,13 +45,13 @@ struct gpf_cell {
 	 *        room.
 	 */
 	unsigned int zoom;
-	/** @brief Where the grid starts in the pixmap, see gpf_cell_center(). */
+	/** @brief Where the grid starts in the pixmap, see gpf_glyph_cell_center(). */
 	int x0, y0;
 	/**
 	 * @brief The color the cells are drawn on, the selected one is
 	 *        highlighted instead.
 	 *
-	 * The foreground color set by gpf_cell_init(), a grid that follows the
+	 * The foreground color set by gpf_glyph_cell_init(), a grid that follows the
 	 * focus of its widget sets it with gpf_gui_back_color().
 	 */
 	gp_pixel bg;
@@ -69,8 +69,8 @@ struct gpf_cell {
  * @param max_h Zero means "as much as you like", anything else caps the zoom
  *              so that the cell fits it.
  */
-void gpf_cell_init(struct gpf_cell *self, const gp_widget_render_ctx *ctx,
-                   unsigned int max_h);
+void gpf_glyph_cell_init(struct gpf_glyph_cell *self,
+                         const gp_widget_render_ctx *ctx, unsigned int max_h);
 
 /**
  * @brief Centres a grid of cells in a pixmap.
@@ -85,8 +85,8 @@ void gpf_cell_init(struct gpf_cell *self, const gp_widget_render_ctx *ctx,
  * @param cols The grid width in cells.
  * @param rows The grid height in cells.
  */
-void gpf_cell_center(struct gpf_cell *self, const gp_pixmap *p,
-                     unsigned int cols, unsigned int rows);
+void gpf_glyph_cell_center(struct gpf_glyph_cell *self, const gp_pixmap *p,
+                           unsigned int cols, unsigned int rows);
 
 /**
  * @brief Finds the cell under a point.
@@ -99,8 +99,8 @@ void gpf_cell_center(struct gpf_cell *self, const gp_pixmap *p,
  * @return The index of the cell, counted along the rows, or -1 when the point
  *         is not on the grid.
  */
-int gpf_cell_at(const struct gpf_cell *self, unsigned int cols,
-                unsigned int rows, gp_coord x, gp_coord y);
+int gpf_glyph_cell_at(const struct gpf_glyph_cell *self, unsigned int cols,
+                      unsigned int rows, gp_coord x, gp_coord y);
 
 /**
  * @brief Draws a glyph cell.
@@ -117,8 +117,9 @@ int gpf_cell_at(const struct gpf_cell *self, unsigned int cols,
  * @param y The cell y offset relative to the grid origin.
  * @param code The glyph codepoint.
  */
-void gpf_cell_draw(gp_pixmap *p, const gp_widget_render_ctx *ctx,
-                   const struct gpf_cell *self, int x, int y, uint32_t code);
+void gpf_glyph_cell_draw(gp_pixmap *p, const gp_widget_render_ctx *ctx,
+                         const struct gpf_glyph_cell *self, int x, int y,
+                         uint32_t code);
 
 /**
  * @brief Draws a glyph cell with the ink handed to it.
@@ -136,9 +137,9 @@ void gpf_cell_draw(gp_pixmap *p, const gp_widget_render_ctx *ctx,
  * @param code The codepoint the label is drawn for.
  * @param glyph The ink to draw.
  */
-void gpf_cell_draw_glyph(gp_pixmap *p, const gp_widget_render_ctx *ctx,
-                         const struct gpf_cell *self, int x, int y,
-                         uint32_t code, const struct gpf_glyph *glyph);
+void gpf_glyph_cell_draw_glyph(gp_pixmap *p, const gp_widget_render_ctx *ctx,
+                               const struct gpf_glyph_cell *self, int x, int y,
+                               uint32_t code, const struct gpf_glyph *glyph);
 
 /**
  * @brief Draws the lines between the cells of a grid.
@@ -149,8 +150,8 @@ void gpf_cell_draw_glyph(gp_pixmap *p, const gp_widget_render_ctx *ctx,
  * @param cols The grid width in cells.
  * @param rows The grid height in cells.
  */
-void gpf_cell_grid(gp_pixmap *p, const gp_widget_render_ctx *ctx,
-                   const struct gpf_cell *self, unsigned int cols,
-                   unsigned int rows);
+void gpf_glyph_cell_grid(gp_pixmap *p, const gp_widget_render_ctx *ctx,
+                         const struct gpf_glyph_cell *self, unsigned int cols,
+                         unsigned int rows);
 
-#endif /* GPFORGE_CELL_H */
+#endif /* GPFORGE_GLYPH_CELL_H */

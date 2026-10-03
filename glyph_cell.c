@@ -8,10 +8,10 @@
 #include "format.h"
 #include "resolve.h"
 #include "gui.h"
-#include "cell.h"
+#include "glyph_cell.h"
 
-void gpf_cell_init(struct gpf_cell *self, const gp_widget_render_ctx *ctx,
-                   unsigned int max_h)
+void gpf_glyph_cell_init(struct gpf_glyph_cell *self,
+                         const gp_widget_render_ctx *ctx, unsigned int max_h)
 {
 	struct gpf_font *font = gui.font;
 	unsigned int glyph_w = font->meta.em ? (unsigned int)font->meta.em : 8;
@@ -58,16 +58,16 @@ void gpf_cell_init(struct gpf_cell *self, const gp_widget_render_ctx *ctx,
 	self->y0 = 0;
 }
 
-void gpf_cell_center(struct gpf_cell *self, const gp_pixmap *p,
-                     unsigned int cols, unsigned int rows)
+void gpf_glyph_cell_center(struct gpf_glyph_cell *self, const gp_pixmap *p,
+                           unsigned int cols, unsigned int rows)
 {
 	/* a grid larger than the pixmap keeps its first cell in view */
 	self->x0 = GPF_MAX(0, ((int)p->w - (int)(cols * self->w)) / 2);
 	self->y0 = GPF_MAX(0, ((int)p->h - (int)(rows * self->h)) / 2);
 }
 
-int gpf_cell_at(const struct gpf_cell *self, unsigned int cols,
-                unsigned int rows, gp_coord x, gp_coord y)
+int gpf_glyph_cell_at(const struct gpf_glyph_cell *self, unsigned int cols,
+                      unsigned int rows, gp_coord x, gp_coord y)
 {
 	x -= self->x0;
 	y -= self->y0;
@@ -128,8 +128,8 @@ static int widget_font_has(const gp_text_style *style, uint32_t code)
  * view draws a letter the font has not got.
  */
 static void draw_cell(gp_pixmap *p, const gp_widget_render_ctx *ctx,
-                      const struct gpf_cell *self, int x, int y, uint32_t code,
-                      const struct gpf_glyph *glyph, int have)
+                      const struct gpf_glyph_cell *self, int x, int y,
+                      uint32_t code, const struct gpf_glyph *glyph, int have)
 {
 	/* the line between the reference character and the glyph */
 	int split = y + (int)self->label_h + (int)self->ref_h;
@@ -212,8 +212,9 @@ static void draw_cell(gp_pixmap *p, const gp_widget_render_ctx *ctx,
 	}
 }
 
-void gpf_cell_draw(gp_pixmap *p, const gp_widget_render_ctx *ctx,
-                   const struct gpf_cell *self, int x, int y, uint32_t code)
+void gpf_glyph_cell_draw(gp_pixmap *p, const gp_widget_render_ctx *ctx,
+                         const struct gpf_glyph_cell *self, int x, int y,
+                         uint32_t code)
 {
 	struct gpf_resolved res;
 	int have = !gpf_resolve(gui.font, gui.variant, code, &res);
@@ -225,9 +226,9 @@ void gpf_cell_draw(gp_pixmap *p, const gp_widget_render_ctx *ctx,
 		gpf_resolved_clear(&res);
 }
 
-void gpf_cell_draw_glyph(gp_pixmap *p, const gp_widget_render_ctx *ctx,
-                         const struct gpf_cell *self, int x, int y,
-                         uint32_t code, const struct gpf_glyph *glyph)
+void gpf_glyph_cell_draw_glyph(gp_pixmap *p, const gp_widget_render_ctx *ctx,
+                               const struct gpf_glyph_cell *self, int x, int y,
+                               uint32_t code, const struct gpf_glyph *glyph)
 {
 	struct gpf_resolved res;
 	int have = !gpf_resolve(gui.font, gui.variant, code, &res);
@@ -238,9 +239,9 @@ void gpf_cell_draw_glyph(gp_pixmap *p, const gp_widget_render_ctx *ctx,
 	draw_cell(p, ctx, self, self->x0 + x, self->y0 + y, code, glyph, have);
 }
 
-void gpf_cell_grid(gp_pixmap *p, const gp_widget_render_ctx *ctx,
-                   const struct gpf_cell *self, unsigned int cols,
-                   unsigned int rows)
+void gpf_glyph_cell_grid(gp_pixmap *p, const gp_widget_render_ctx *ctx,
+                         const struct gpf_glyph_cell *self, unsigned int cols,
+                         unsigned int rows)
 {
 	gp_pixel col = gp_widgets_color(ctx, GP_WIDGETS_COL_DISABLED);
 	unsigned int w = cols * self->w;

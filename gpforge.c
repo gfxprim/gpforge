@@ -22,10 +22,11 @@
 #include "compose.h"
 #include "lint.h"
 #include "gui.h"
-#include "canvas.h"
-#include "browser.h"
-#include "preview.h"
-#include "accents.h"
+#include "glyph_canvas.h"
+#include "glyph_browser.h"
+#include "glyph_preview.h"
+#include "glyph_variant.h"
+#include "glyph_accents.h"
 #include "dialog_block.h"
 #include "dialog_family.h"
 #include "dialog_range.h"
@@ -267,8 +268,8 @@ static void button_disable(gp_widget *self, gp_widget *next)
 	if (self->focused) {
 		if (next && !gp_widget_disabled_get(next))
 			gp_widget_focus_set(next);
-		else if (gui.canvas)
-			gp_widget_focus_set(gui.canvas);
+		else if (gui.glyph_canvas)
+			gp_widget_focus_set(gui.glyph_canvas);
 	}
 
 	gp_widget_disabled_set(self, 1);
@@ -356,7 +357,7 @@ static void rebuild_blocks(void)
 	}
 
 	if (blocks[gui.block].min != min)
-		gui.browser_page = 0;
+		gui.glyph_browser_page = 0;
 
 	/* the coverage counts are in the selector */
 	if (gui.blocks)
@@ -768,15 +769,15 @@ void gpf_gui_redraw(void)
 	 */
 	update_undo();
 
-	redraw(gui.canvas, gpf_canvas_draw);
-	redraw(gui.accents, gpf_accents_draw);
+	redraw(gui.glyph_canvas, gpf_glyph_canvas_draw);
+	redraw(gui.glyph_accents, gpf_glyph_accents_draw);
 
 	if (gui.in_stroke)
 		return;
 
-	redraw(gui.browser, gpf_browser_draw);
-	redraw(gui.strip, gpf_strip_draw);
-	redraw(gui.preview, gpf_preview_draw);
+	redraw(gui.glyph_browser, gpf_glyph_browser_draw);
+	redraw(gui.glyph_variant, gpf_glyph_variant_draw);
+	redraw(gui.glyph_preview, gpf_glyph_preview_draw);
 
 	update_status();
 	update_lint_count();
@@ -836,7 +837,7 @@ static void select_code(uint32_t code, int follow)
 
 	/* the table pick may page to another block, gui.block follows it */
 	if (follow)
-		gpf_browser_show_sel();
+		gpf_glyph_browser_show_sel();
 
 	remember_sel(code);
 
@@ -855,10 +856,10 @@ void gpf_gui_select_keep(uint32_t code)
 
 void gpf_gui_set_block(unsigned int block)
 {
-	gpf_browser_save_page();
+	gpf_glyph_browser_save_page();
 
 	gui.block = block;
-	gui.browser_page = 0;
+	gui.glyph_browser_page = 0;
 
 	/* the selector shows the block, whoever changed it */
 	if (gui.blocks)
@@ -920,7 +921,7 @@ void gpf_gui_sync_block(unsigned int block)
 	if (block == gui.block)
 		return;
 
-	gpf_browser_save_page();
+	gpf_glyph_browser_save_page();
 
 	gui.block = block;
 
@@ -929,7 +930,7 @@ void gpf_gui_sync_block(unsigned int block)
 
 	update_block_start();
 
-	redraw(gui.preview, gpf_preview_draw);
+	redraw(gui.glyph_preview, gpf_glyph_preview_draw);
 }
 
 void gpf_gui_set_variant(enum gpf_variant_id id)
@@ -985,12 +986,12 @@ static int pixmap_event(gp_widget_event *ev, void (*draw)(gp_widget *self))
 	return 0;
 }
 
-static int canvas_on_event(gp_widget_event *ev)
+static int glyph_canvas_on_event(gp_widget_event *ev)
 {
 	if (ev->type == GP_WIDGET_EVENT_INPUT)
-		return gpf_canvas_input(ev->input_ev);
+		return gpf_glyph_canvas_input(ev->input_ev);
 
-	return pixmap_event(ev, gpf_canvas_draw);
+	return pixmap_event(ev, gpf_glyph_canvas_draw);
 }
 
 static int update_on_event(gp_widget_event *ev)
@@ -1003,25 +1004,25 @@ static int update_on_event(gp_widget_event *ev)
 	return 0;
 }
 
-static int accents_on_event(gp_widget_event *ev)
+static int glyph_accents_on_event(gp_widget_event *ev)
 {
 	if (ev->type == GP_WIDGET_EVENT_INPUT)
-		return gpf_accents_input(ev->input_ev);
+		return gpf_glyph_accents_input(ev->input_ev);
 
-	return pixmap_event(ev, gpf_accents_draw);
+	return pixmap_event(ev, gpf_glyph_accents_draw);
 }
 
-static int strip_on_event(gp_widget_event *ev)
+static int glyph_variant_on_event(gp_widget_event *ev)
 {
 	if (ev->type == GP_WIDGET_EVENT_INPUT)
-		return gpf_strip_input(ev->input_ev);
+		return gpf_glyph_variant_input(ev->input_ev);
 
-	return pixmap_event(ev, gpf_strip_draw);
+	return pixmap_event(ev, gpf_glyph_variant_draw);
 }
 
-static int preview_on_event(gp_widget_event *ev)
+static int glyph_preview_on_event(gp_widget_event *ev)
 {
-	return pixmap_event(ev, gpf_preview_draw);
+	return pixmap_event(ev, gpf_glyph_preview_draw);
 }
 
 /*
@@ -1029,10 +1030,10 @@ static int preview_on_event(gp_widget_event *ev)
  * face it draws with is already compiled, so a keystroke costs a repaint of
  * one pixmap and nothing else.
  */
-static int preview_text_on_event(gp_widget_event *ev)
+static int glyph_preview_text_on_event(gp_widget_event *ev)
 {
 	if (ev->type == GP_WIDGET_EVENT_WIDGET)
-		redraw(gui.preview, gpf_preview_draw);
+		redraw(gui.glyph_preview, gpf_glyph_preview_draw);
 
 	return 0;
 }
@@ -1048,7 +1049,7 @@ static int rule_on_event(gp_widget_event *ev, int *flag)
 
 	*flag = gp_widget_bool_get(ev->self);
 
-	redraw(gui.preview, gpf_preview_draw);
+	redraw(gui.glyph_preview, gpf_glyph_preview_draw);
 
 	return 0;
 }
@@ -1068,10 +1069,10 @@ static int rule_over_on_event(gp_widget_event *ev)
 	return rule_on_event(ev, &gui.rule_overline);
 }
 
-static int browser_on_event(gp_widget_event *ev)
+static int glyph_browser_on_event(gp_widget_event *ev)
 {
 	if (ev->type == GP_WIDGET_EVENT_INPUT)
-		return gpf_browser_input(ev->input_ev);
+		return gpf_glyph_browser_input(ev->input_ev);
 
 	/*
 	 * The page is a number of pages into the block, and a resize changes
@@ -1079,9 +1080,9 @@ static int browser_on_event(gp_widget_event *ev)
 	 * now — past the end of the block, even.  Turn to the selection.
 	 */
 	if (ev->type == GP_WIDGET_EVENT_RESIZE)
-		gui.browser_follow = 1;
+		gui.glyph_browser_follow = 1;
 
-	return pixmap_event(ev, gpf_browser_draw);
+	return pixmap_event(ev, gpf_glyph_browser_draw);
 }
 
 /*
@@ -1150,24 +1151,24 @@ gp_pixel gpf_gui_back_color(gp_widget *self)
  * The canvas multiplier is fitted to the widget once and then it is the
  * user's, which is why it is set from the drawing as well as from the spinner.
  */
-void gpf_gui_set_canvas_zoom(unsigned int zoom)
+void gpf_gui_set_glyph_canvas_zoom(unsigned int zoom)
 {
-	gui.canvas_zoom = GPF_MAX(1u, zoom);
+	gui.glyph_canvas_zoom = GPF_MAX(1u, zoom);
 
-	if (gui.canvas_zoom_widget) {
-		gp_widget_int_val_set(gui.canvas_zoom_widget,
-		                      gui.canvas_zoom);
+	if (gui.glyph_canvas_zoom_widget) {
+		gp_widget_int_val_set(gui.glyph_canvas_zoom_widget,
+		                      gui.glyph_canvas_zoom);
 	}
 }
 
-static int canvas_zoom_on_event(gp_widget_event *ev)
+static int glyph_canvas_zoom_on_event(gp_widget_event *ev)
 {
 	if (ev->type != GP_WIDGET_EVENT_WIDGET)
 		return 0;
 
-	gui.canvas_zoom = GPF_MAX((int64_t)1, gp_widget_int_val_get(ev->self));
+	gui.glyph_canvas_zoom = GPF_MAX((int64_t)1, gp_widget_int_val_get(ev->self));
 
-	redraw(gui.canvas, gpf_canvas_draw);
+	redraw(gui.glyph_canvas, gpf_glyph_canvas_draw);
 
 	return 0;
 }
@@ -1241,7 +1242,7 @@ static int zoom_on_event(gp_widget_event *ev)
 	gui.zoom = GPF_MAX((int64_t)1, gp_widget_int_val_get(ev->self));
 
 	/* the page holds a different number of cells now */
-	gui.browser_follow = 1;
+	gui.glyph_browser_follow = 1;
 
 	gpf_gui_redraw();
 
@@ -1263,7 +1264,7 @@ static int blocks_on_event(gp_widget_event *ev)
 		restore_sel(block);
 
 	/* the select turned to the selection, the table goes back to its page */
-	gpf_browser_restore_page();
+	gpf_glyph_browser_restore_page();
 
 	return 0;
 }
@@ -1498,14 +1499,14 @@ static void font_set(struct gpf_font *font, const char *path, char *save_path)
 
 	/* the selections were in the blocks of the previous font */
 	memset(gui.block_sels, 0, sizeof(gui.block_sels));
-	gpf_browser_reset();
+	gpf_glyph_browser_reset();
 
 	gui.variant = GPF_MONO;
 	gui.code = 'A';
 	gui.block = 0;
-	gui.browser_page = 0;
-	gui.browser_follow = 1;
-	gui.canvas_zoom = 0;
+	gui.glyph_browser_page = 0;
+	gui.glyph_browser_follow = 1;
+	gui.glyph_canvas_zoom = 0;
 
 	if (gui.blocks)
 		gp_widget_redraw(gui.blocks);
@@ -1715,7 +1716,7 @@ static void family_changed(void)
 {
 	update_family();
 
-	gui.browser_follow = 1;
+	gui.glyph_browser_follow = 1;
 
 	gpf_gui_edited();
 }
@@ -2394,18 +2395,21 @@ static const gp_widget_json_addr app_callbacks[] = {
 	{.id = "block_start_on_event", .on_event = block_start_on_event},
 	{.id = "blocks_desc", .addr = (void *)&blocks_desc},
 	{.id = "blocks_on_event", .on_event = blocks_on_event},
-	{.id = "browser_on_event", .on_event = browser_on_event},
-	{.id = "canvas_on_event", .on_event = canvas_on_event},
-	{.id = "canvas_zoom_on_event", .on_event = canvas_zoom_on_event},
 	{.id = "copy_on_event", .on_event = copy_on_event},
-	{.id = "accents_on_event", .on_event = accents_on_event},
 	{.id = "export_on_event", .on_event = export_on_event},
 	{.id = "family_on_event", .on_event = family_on_event},
 	{.id = "flip_h_on_event", .on_event = flip_h_on_event},
 	{.id = "flip_v_on_event", .on_event = flip_v_on_event},
+	{.id = "glyph_accents_on_event", .on_event = glyph_accents_on_event},
+	{.id = "glyph_browser_on_event", .on_event = glyph_browser_on_event},
+	{.id = "glyph_canvas_on_event", .on_event = glyph_canvas_on_event},
+	{.id = "glyph_canvas_zoom_on_event", .on_event = glyph_canvas_zoom_on_event},
 	{.id = "glyph_clear_on_event", .on_event = glyph_clear_on_event},
 	{.id = "glyph_del_on_event", .on_event = glyph_del_on_event},
+	{.id = "glyph_preview_on_event", .on_event = glyph_preview_on_event},
+	{.id = "glyph_preview_text_on_event", .on_event = glyph_preview_text_on_event},
 	{.id = "glyph_range_del_on_event", .on_event = glyph_range_del_on_event},
+	{.id = "glyph_variant_on_event", .on_event = glyph_variant_on_event},
 	{.id = "lint_on_event", .on_event = lint_on_event},
 	{.id = "move_down_on_event", .on_event = move_down_on_event},
 	{.id = "move_left_on_event", .on_event = move_left_on_event},
@@ -2414,14 +2418,11 @@ static const gp_widget_json_addr app_callbacks[] = {
 	{.id = "new_on_event", .on_event = new_on_event},
 	{.id = "open_on_event", .on_event = open_on_event},
 	{.id = "paste_on_event", .on_event = paste_on_event},
-	{.id = "preview_on_event", .on_event = preview_on_event},
-	{.id = "preview_text_on_event", .on_event = preview_text_on_event},
 	{.id = "redo_on_event", .on_event = redo_on_event},
 	{.id = "rule_over_on_event", .on_event = rule_over_on_event},
 	{.id = "rule_strike_on_event", .on_event = rule_strike_on_event},
 	{.id = "rule_under_on_event", .on_event = rule_under_on_event},
 	{.id = "save_on_event", .on_event = save_on_event},
-	{.id = "strip_on_event", .on_event = strip_on_event},
 	{.id = "undo_on_event", .on_event = undo_on_event},
 	{.id = "update_on_event", .on_event = update_on_event},
 	{.id = "zoom_on_event", .on_event = zoom_on_event},
@@ -2462,7 +2463,7 @@ int main(int argc, char *argv[])
 
 	gui.code = 'A';
 	gui.zoom = 2;
-	gui.browser_follow = 1;
+	gui.glyph_browser_follow = 1;
 
 	gui.undo = gpf_undo_new();
 	if (!gui.undo) {
@@ -2479,16 +2480,17 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	gui.canvas = widget_by_uid("canvas", GP_WIDGET_PIXMAP);
-	gui.browser = widget_by_uid("browser", GP_WIDGET_PIXMAP);
-	gui.preview = widget_by_uid("preview", GP_WIDGET_PIXMAP);
-	gui.strip = widget_by_uid("strip", GP_WIDGET_PIXMAP);
-	gui.accents = widget_by_uid("accents", GP_WIDGET_PIXMAP);
+	gui.glyph_canvas = widget_by_uid("glyph_canvas", GP_WIDGET_PIXMAP);
+	gui.glyph_browser = widget_by_uid("glyph_browser", GP_WIDGET_PIXMAP);
+	gui.glyph_preview = widget_by_uid("glyph_preview", GP_WIDGET_PIXMAP);
+	gui.glyph_variant = widget_by_uid("glyph_variant", GP_WIDGET_PIXMAP);
+	gui.glyph_accents = widget_by_uid("glyph_accents", GP_WIDGET_PIXMAP);
 	gui.status = widget_by_uid("status", GP_WIDGET_LABEL);
 	gui.blocks = widget_by_uid("blocks", GP_WIDGET_SPINBUTTON);
 	gui.block_start = widget_by_uid("block_start", GP_WIDGET_TBOX);
-	gui.preview_text = widget_by_uid("preview_text", GP_WIDGET_TBOX);
-	gui.canvas_zoom_widget = widget_by_uid("canvas_zoom", GP_WIDGET_SPINNER);
+	gui.glyph_preview_text = widget_by_uid("glyph_preview_text", GP_WIDGET_TBOX);
+	gui.glyph_canvas_zoom_widget = widget_by_uid("glyph_canvas_zoom",
+	                                             GP_WIDGET_SPINNER);
 	gui.lint_label = widget_by_uid("lint", GP_WIDGET_LABEL);
 	gui.lint_errors = widget_by_uid("lint_errors", GP_WIDGET_LABEL);
 	gui.lint_warnings = widget_by_uid("lint_warnings", GP_WIDGET_LABEL);
@@ -2502,21 +2504,21 @@ int main(int argc, char *argv[])
 	gui.bearing_x_widget = widget_by_uid("bearing_x", GP_WIDGET_SPINNER);
 	gui.bearing_y_widget = widget_by_uid("bearing_y", GP_WIDGET_SPINNER);
 
-	gp_widget_events_unmask(gui.canvas, GP_WIDGET_EVENT_RESIZE |
+	gp_widget_events_unmask(gui.glyph_canvas, GP_WIDGET_EVENT_RESIZE |
 	                                    GP_WIDGET_EVENT_COLOR_SCHEME |
 	                                    GP_WIDGET_EVENT_INPUT |
 	                                    GP_WIDGET_EVENT_FOCUS);
-	gp_widget_events_unmask(gui.strip, GP_WIDGET_EVENT_RESIZE |
+	gp_widget_events_unmask(gui.glyph_variant, GP_WIDGET_EVENT_RESIZE |
 	                                   GP_WIDGET_EVENT_COLOR_SCHEME |
 	                                   GP_WIDGET_EVENT_INPUT |
 	                                   GP_WIDGET_EVENT_FOCUS);
-	gp_widget_events_unmask(gui.accents, GP_WIDGET_EVENT_RESIZE |
+	gp_widget_events_unmask(gui.glyph_accents, GP_WIDGET_EVENT_RESIZE |
 	                                  GP_WIDGET_EVENT_COLOR_SCHEME |
 	                                  GP_WIDGET_EVENT_INPUT |
 	                                  GP_WIDGET_EVENT_FOCUS);
-	gp_widget_events_unmask(gui.preview, GP_WIDGET_EVENT_RESIZE |
+	gp_widget_events_unmask(gui.glyph_preview, GP_WIDGET_EVENT_RESIZE |
 	                                     GP_WIDGET_EVENT_COLOR_SCHEME);
-	gp_widget_events_unmask(gui.browser, GP_WIDGET_EVENT_RESIZE |
+	gp_widget_events_unmask(gui.glyph_browser, GP_WIDGET_EVENT_RESIZE |
 	                                     GP_WIDGET_EVENT_COLOR_SCHEME |
 	                                     GP_WIDGET_EVENT_INPUT |
 	                                     GP_WIDGET_EVENT_FOCUS);

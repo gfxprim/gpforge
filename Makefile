@@ -18,7 +18,7 @@ all: $(BINS)
 gpforge-cli: gpforge-cli.o $(OBJS)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(LDLIBS)
 
-GUI_OBJS=gpforge.o canvas.o browser.o preview.o cell.o unicode_blocks.o dialog_block.o dialog_family.o dialog_range.o dialog_save.o
+GUI_OBJS=gpforge.o glyph_canvas.o glyph_browser.o glyph_preview.o glyph_variant.o glyph_accents.o glyph_cell.o unicode_blocks.o dialog_block.o dialog_family.o dialog_range.o dialog_save.o
 
 gpforge: $(GUI_OBJS) $(OBJS)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(LDLIBS_GUI) $(LDLIBS)
