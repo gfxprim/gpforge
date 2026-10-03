@@ -3,6 +3,8 @@
  * Copyright (C) 2026 Cyril Hrubis <metan@ucw.cz>
  */
 
+#include <string.h>
+
 #include <gfxprim.h>
 
 #include "gui.h"
@@ -110,6 +112,45 @@ static void redraw_browser(void)
 {
 	gpf_browser_draw(gui.browser);
 	gp_widget_redraw(gui.browser);
+}
+
+/*
+ * The first cell the table showed in each block, indexed as gpf_ucode_blocks.
+ * A cell rather than a page, a page is as many cells as fit and a resize
+ * changes that.
+ */
+static uint32_t block_offs[GPF_UCODE_BLOCKS];
+
+void gpf_browser_save_page(void)
+{
+	gp_pixmap *p = gp_widget_pixmap_get(gui.browser);
+	struct grid grid;
+
+	if (!p || geometry(&grid, p))
+		return;
+
+	block_offs[grid.block->idx] = grid.first;
+}
+
+void gpf_browser_restore_page(void)
+{
+	gp_pixmap *p = gp_widget_pixmap_get(gui.browser);
+	struct grid grid;
+	uint32_t off;
+
+	if (!p || geometry(&grid, p))
+		return;
+
+	off = GPF_MIN(block_offs[grid.block->idx], grid.cnt - 1);
+
+	gui.browser_page = off / grid.page_cells;
+
+	redraw_browser();
+}
+
+void gpf_browser_reset(void)
+{
+	memset(block_offs, 0, sizeof(block_offs));
 }
 
 /*

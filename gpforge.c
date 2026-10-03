@@ -25,6 +25,7 @@
 #include "canvas.h"
 #include "browser.h"
 #include "preview.h"
+#include "accents.h"
 #include "dialog_block.h"
 #include "dialog_family.h"
 #include "dialog_range.h"
@@ -768,7 +769,7 @@ void gpf_gui_redraw(void)
 	update_undo();
 
 	redraw(gui.canvas, gpf_canvas_draw);
-	redraw(gui.deps, gpf_deps_draw);
+	redraw(gui.accents, gpf_accents_draw);
 
 	if (gui.in_stroke)
 		return;
@@ -854,6 +855,8 @@ void gpf_gui_select_keep(uint32_t code)
 
 void gpf_gui_set_block(unsigned int block)
 {
+	gpf_browser_save_page();
+
 	gui.block = block;
 	gui.browser_page = 0;
 
@@ -916,6 +919,8 @@ void gpf_gui_sync_block(unsigned int block)
 {
 	if (block == gui.block)
 		return;
+
+	gpf_browser_save_page();
 
 	gui.block = block;
 
@@ -998,12 +1003,12 @@ static int update_on_event(gp_widget_event *ev)
 	return 0;
 }
 
-static int deps_on_event(gp_widget_event *ev)
+static int accents_on_event(gp_widget_event *ev)
 {
 	if (ev->type == GP_WIDGET_EVENT_INPUT)
-		return gpf_deps_input(ev->input_ev);
+		return gpf_accents_input(ev->input_ev);
 
-	return pixmap_event(ev, gpf_deps_draw);
+	return pixmap_event(ev, gpf_accents_draw);
 }
 
 static int strip_on_event(gp_widget_event *ev)
@@ -1257,6 +1262,9 @@ static int blocks_on_event(gp_widget_event *ev)
 	if (block)
 		restore_sel(block);
 
+	/* the select turned to the selection, the table goes back to its page */
+	gpf_browser_restore_page();
+
 	return 0;
 }
 
@@ -1490,6 +1498,7 @@ static void font_set(struct gpf_font *font, const char *path, char *save_path)
 
 	/* the selections were in the blocks of the previous font */
 	memset(gui.block_sels, 0, sizeof(gui.block_sels));
+	gpf_browser_reset();
 
 	gui.variant = GPF_MONO;
 	gui.code = 'A';
@@ -2389,7 +2398,7 @@ static const gp_widget_json_addr app_callbacks[] = {
 	{.id = "canvas_on_event", .on_event = canvas_on_event},
 	{.id = "canvas_zoom_on_event", .on_event = canvas_zoom_on_event},
 	{.id = "copy_on_event", .on_event = copy_on_event},
-	{.id = "deps_on_event", .on_event = deps_on_event},
+	{.id = "accents_on_event", .on_event = accents_on_event},
 	{.id = "export_on_event", .on_event = export_on_event},
 	{.id = "family_on_event", .on_event = family_on_event},
 	{.id = "flip_h_on_event", .on_event = flip_h_on_event},
@@ -2474,7 +2483,7 @@ int main(int argc, char *argv[])
 	gui.browser = widget_by_uid("browser", GP_WIDGET_PIXMAP);
 	gui.preview = widget_by_uid("preview", GP_WIDGET_PIXMAP);
 	gui.strip = widget_by_uid("strip", GP_WIDGET_PIXMAP);
-	gui.deps = widget_by_uid("deps", GP_WIDGET_PIXMAP);
+	gui.accents = widget_by_uid("accents", GP_WIDGET_PIXMAP);
 	gui.status = widget_by_uid("status", GP_WIDGET_LABEL);
 	gui.blocks = widget_by_uid("blocks", GP_WIDGET_SPINBUTTON);
 	gui.block_start = widget_by_uid("block_start", GP_WIDGET_TBOX);
@@ -2501,7 +2510,7 @@ int main(int argc, char *argv[])
 	                                   GP_WIDGET_EVENT_COLOR_SCHEME |
 	                                   GP_WIDGET_EVENT_INPUT |
 	                                   GP_WIDGET_EVENT_FOCUS);
-	gp_widget_events_unmask(gui.deps, GP_WIDGET_EVENT_RESIZE |
+	gp_widget_events_unmask(gui.accents, GP_WIDGET_EVENT_RESIZE |
 	                                  GP_WIDGET_EVENT_COLOR_SCHEME |
 	                                  GP_WIDGET_EVENT_INPUT |
 	                                  GP_WIDGET_EVENT_FOCUS);

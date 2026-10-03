@@ -53,4 +53,26 @@ int gpf_browser_input(gp_event *ev);
  */
 void gpf_browser_show_sel(void);
 
+/**
+ * @brief Remembers the page the table is at in the block being browsed.
+ *
+ * Called when the table is about to show another block.  The page is paged
+ * with the wheel without the selection moving, so the selection cannot say
+ * where it was.
+ */
+void gpf_browser_save_page(void);
+
+/**
+ * @brief Turns the table to where it was in the block being browsed.
+ *
+ * To the page gpf_browser_save_page() remembered, or the first page of a block
+ * that was not browsed yet.
+ */
+void gpf_browser_restore_page(void);
+
+/**
+ * @brief Forgets the remembered pages, they were in another font's blocks.
+ */
+void gpf_browser_reset(void);
+
 #endif /* GPFORGE_BROWSER_H */
