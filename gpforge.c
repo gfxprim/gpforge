@@ -230,6 +230,8 @@ static void update_status(void)
  */
 static void update_family(void)
 {
+	char name[2 * GPF_NAME_MAX];
+
 	if (!gui.family_label)
 		return;
 
@@ -238,7 +240,8 @@ static void update_family(void)
 		return;
 	}
 
-	gp_widget_label_printf(gui.family_label, "%s %i", gui.font->meta.family,
+	gpf_family_full_name(&gui.font->meta, name, sizeof(name));
+	gp_widget_label_printf(gui.family_label, "%s %i", name,
 	                       gui.font->meta.ascent + gui.font->meta.descent);
 }
 

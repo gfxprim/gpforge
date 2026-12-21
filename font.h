@@ -228,8 +228,10 @@ struct gpf_author {
  * @brief Font family meta data.
  */
 struct gpf_family_meta {
-	/** @brief Font family name. */
+	/** @brief Font family name, e.g. "Haxor". */
 	char family[GPF_NAME_MAX];
+	/** @brief Font subfamily name, e.g. "Narrow", may be empty. */
+	char subfamily[GPF_NAME_MAX];
 	/** @brief SPDX license name. */
 	char license[GPF_NAME_MAX];
 
@@ -370,6 +372,19 @@ void gpf_family_meta_guess(struct gpf_family_meta *meta, const char *family,
  */
 struct gpf_font *gpf_font_create(const struct gpf_family_meta *meta,
                                  int advance);
+
+/**
+ * @brief Writes the full family name.
+ *
+ * The family and the subfamily separated by a space, or just the family
+ * when there is no subfamily, e.g. "Haxor Narrow".
+ *
+ * @param meta Font metadata.
+ * @param buf A buffer to write the name into.
+ * @param len The buffer length.
+ */
+void gpf_family_full_name(const struct gpf_family_meta *meta, char *buf,
+                          size_t len);
 
 /**
  * @brief Compares two sets of font metadata.

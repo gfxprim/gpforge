@@ -80,6 +80,10 @@ static void dump(struct gpf_font *font)
 	size_t j;
 
 	printf("family %s\n", m->family);
+
+	if (m->subfamily[0])
+		printf("subfamily %s\n", m->subfamily);
+
 	printf("ascent %i descent %i line_gap %i\n",
 	       m->ascent, m->descent, m->line_gap);
 	printf("em %i x_height %i cap_height %i ch_width %i\n",

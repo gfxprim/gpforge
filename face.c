@@ -147,7 +147,7 @@ gp_font_face *gpf_face_build(struct gpf_font *font, enum gpf_variant_id id)
 		return NULL;
 	}
 
-	snprintf(face->family_name, sizeof(face->family_name), "%s", m->family);
+	gpf_family_full_name(m, face->family_name, sizeof(face->family_name));
 
 	face->style = (id == GPF_MONO || id == GPF_BOLD_MONO) ? GP_FONT_MONO : GP_FONT_REGULAR;
 

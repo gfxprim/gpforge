@@ -234,6 +234,10 @@ static int write_family(struct gpf_font *font, const char *dir,
 		fputs(font->comments, f);
 
 	fprintf(f, "%-14s %s\n", "family", m->family);
+
+	if (m->subfamily[0])
+		fprintf(f, "%-14s %s\n", "subfamily", m->subfamily);
+
 	fprintf(f, "%-14s %i\n", "ascent", m->ascent);
 	fprintf(f, "%-14s %i\n", "descent", m->descent);
 	fprintf(f, "%-14s %i\n", "line_gap", m->line_gap);
@@ -857,6 +861,11 @@ static int read_family(struct gpf_font *font, const char *dir,
 
 		if (!strcmp(key, "family")) {
 			snprintf(m->family, sizeof(m->family), "%s", val);
+			continue;
+		}
+
+		if (!strcmp(key, "subfamily")) {
+			snprintf(m->subfamily, sizeof(m->subfamily), "%s", val);
 			continue;
 		}
 

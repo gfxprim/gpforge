@@ -22,14 +22,17 @@ static const char *dialog_json =
 "     \"rows\": 6,\n"
 "     \"widgets\": [\n"
 /* the grids fill column by column, so the labels come first */
-"      {\"cols\": 2, \"rows\": 3, \"uniform\": false, \"border\": \"none\",\n"
+"      {\"cols\": 2, \"rows\": 4, \"uniform\": false, \"border\": \"none\",\n"
 "       \"widgets\": [\n"
 "        {\"type\": \"label\", \"text\": \"family\", \"halign\": \"right\"},\n"
+"        {\"type\": \"label\", \"text\": \"subfamily\", \"halign\": \"right\"},\n"
 "        {\"type\": \"label\", \"text\": \"license\", \"halign\": \"right\"},\n"
 "        {\"type\": \"label\", \"text\": \"default glyph U+\",\n"
 "         \"halign\": \"right\"},\n"
 "        {\"type\": \"tbox\", \"uid\": \"family\", \"len\": 24,\n"
 "         \"halign\": \"fill\", \"focused\": true, \"on_event\": \"check\"},\n"
+"        {\"type\": \"tbox\", \"uid\": \"subfamily\", \"len\": 24,\n"
+"         \"halign\": \"fill\"},\n"
 "        {\"type\": \"tbox\", \"uid\": \"license\", \"len\": 24,\n"
 "         \"halign\": \"fill\"},\n"
 "        {\"type\": \"tbox\", \"uid\": \"default_glyph\", \"len\": 6,\n"
@@ -535,6 +538,10 @@ static void load(const struct gpf_family_meta *meta, const int *advance)
 	if (widget)
 		gp_widget_tbox_set(widget, meta->family);
 
+	widget = gp_widget_by_uid(uids, "subfamily", GP_WIDGET_TBOX);
+	if (widget)
+		gp_widget_tbox_set(widget, meta->subfamily);
+
 	widget = gp_widget_by_uid(uids, "license", GP_WIDGET_TBOX);
 	if (widget)
 		gp_widget_tbox_set(widget, meta->license);
@@ -565,6 +572,8 @@ static void store(struct gpf_family_meta *meta, int *advance)
 	}
 
 	snprintf(meta->family, sizeof(meta->family), "%s", tbox_text("family"));
+	snprintf(meta->subfamily, sizeof(meta->subfamily), "%s",
+	         tbox_text("subfamily"));
 	snprintf(meta->license, sizeof(meta->license), "%s",
 	         tbox_text("license"));
 

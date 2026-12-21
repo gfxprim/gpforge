@@ -61,6 +61,8 @@ static void font_cmp(struct gpf_font *a, struct gpf_font *b)
 
 	CHECK(!strcmp(ma->family, mb->family), "family '%s' != '%s'",
 	      ma->family, mb->family);
+	CHECK(!strcmp(ma->subfamily, mb->subfamily), "subfamily '%s' != '%s'",
+	      ma->subfamily, mb->subfamily);
 	CHECK(ma->ascent == mb->ascent, "ascent %i != %i", ma->ascent, mb->ascent);
 	CHECK(ma->descent == mb->descent, "descent %i != %i", ma->descent, mb->descent);
 	CHECK(ma->em == mb->em, "em %i != %i", ma->em, mb->em);
@@ -197,6 +199,7 @@ static struct gpf_font *build(void)
 	};
 
 	snprintf(m->family, sizeof(m->family), "Test Font");
+	snprintf(m->subfamily, sizeof(m->subfamily), "Narrow");
 	m->ascent = 6;
 	m->descent = 2;
 	m->em = 6;

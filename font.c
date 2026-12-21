@@ -118,10 +118,20 @@ struct gpf_font *gpf_font_create(const struct gpf_family_meta *meta,
 	return font;
 }
 
+void gpf_family_full_name(const struct gpf_family_meta *meta, char *buf,
+                          size_t len)
+{
+	if (meta->subfamily[0])
+		snprintf(buf, len, "%s %s", meta->family, meta->subfamily);
+	else
+		snprintf(buf, len, "%s", meta->family);
+}
+
 int gpf_family_meta_same(const struct gpf_family_meta *a,
                          const struct gpf_family_meta *b)
 {
 	return !strcmp(a->family, b->family) &&
+	       !strcmp(a->subfamily, b->subfamily) &&
 	       !strcmp(a->license, b->license) &&
 	       a->ascent == b->ascent &&
 	       a->descent == b->descent &&

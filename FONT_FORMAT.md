@@ -40,7 +40,8 @@ font with no proportional work done has no `regular`.
 ## 3. `family`
 
 ```
-family         Haxor Narrow
+family         Haxor
+subfamily      Narrow
 ascent         18
 descent        5
 line_gap       0
@@ -64,7 +65,8 @@ block          U+0370 U+03FF Greek and Coptic
 
 | keyword | value | meaning |
 |---|---|---|
-| `family` | text | the family name, as a consumer looks it up |
+| `family` | text | the family name, e.g. `Haxor` |
+| `subfamily` | text | optional, the member of the family, e.g. `Narrow`; the exports join the two into `Haxor Narrow` |
 | `ascent`, `descent` | int | the line box, both positive, from the baseline |
 | `line_gap` | int | extra leading between lines |
 | `em` | int | the size the font is meant to be **read** as |
