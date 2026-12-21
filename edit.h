@@ -73,6 +73,31 @@ void gpf_glyph_flip_h(struct gpf_glyph *self);
 void gpf_glyph_flip_v(struct gpf_glyph *self);
 
 /**
+ * @brief Inverts the pixels in the glyph cell.
+ *
+ * The cell spans the columns from the origin to the advance and the rows
+ * from the ascent down to the descent. Ink outside of the cell is kept as
+ * it is, so that inverting twice gives back the original glyph.
+ *
+ * @param self A glyph to invert.
+ * @param ascent A font ascent.
+ * @param descent A font descent.
+ * @return Non-zero on an allocation failure.
+ */
+int gpf_glyph_invert(struct gpf_glyph *self, int ascent, int descent);
+
+/**
+ * @brief Rotates the ink by 90 degrees clockwise.
+ *
+ * Rotates the ink around the center of the ink box, so that four rotations
+ * give back the original glyph.
+ *
+ * @param self A glyph to rotate.
+ * @return Non-zero on an allocation failure.
+ */
+int gpf_glyph_rotate_cw(struct gpf_glyph *self);
+
+/**
  * @brief Clears the glyph ink.
  *
  * The bearings are reset to zero, the advance is kept.

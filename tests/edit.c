@@ -122,6 +122,93 @@ static void test_shift_and_flip(void)
 }
 
 /*
+ * Rotating turns the box around its center and four rotations are back
+ * where they started.
+ */
+static void test_rotate(void)
+{
+	struct gpf_font *font;
+	struct gpf_variant *mono;
+	struct gpf_glyph *glyph = build_glyph(&font, &mono);
+	int i;
+
+	static const char *rotated[] = {
+		"##.",
+		"#.#",
+		"#.#",
+		"##.",
+		NULL,
+	};
+
+	gpf_glyph_rotate_cw(glyph);
+
+	CHECK(ink_eq(glyph, rotated), "rotate_cw did not rotate the ink");
+	CHECK(glyph->bearing_x == 1 && glyph->bearing_y == 5,
+	      "rotate_cw moved the ink to %i,%i", glyph->bearing_x,
+	      glyph->bearing_y);
+
+	for (i = 0; i < 3; i++)
+		gpf_glyph_rotate_cw(glyph);
+
+	CHECK(ink_eq(glyph, rows), "four rotations changed the ink");
+	CHECK(glyph->bearing_x == 1 && glyph->bearing_y == 5,
+	      "four rotations moved the ink to %i,%i", glyph->bearing_x,
+	      glyph->bearing_y);
+
+	gpf_font_free(font);
+}
+
+/*
+ * Inverting fills the cell, leaves the ink outside of it alone and inverting
+ * twice gives the glyph back.
+ */
+static void test_invert(void)
+{
+	struct gpf_font *font;
+	struct gpf_variant *mono;
+	struct gpf_glyph *glyph = build_glyph(&font, &mono);
+
+	static const char *inverted[] = {
+		"##..##",
+		"#.##.#",
+		"#....#",
+		"######",
+		"######",
+		"######",
+		NULL,
+	};
+	static const char *outside[] = {
+		".##...#",
+		"#..#...",
+		"####...",
+		NULL,
+	};
+
+	gpf_glyph_invert(glyph, 5, 1);
+
+	CHECK(ink_eq(glyph, inverted), "invert did not fill the cell");
+	CHECK(glyph->bearing_x == 0 && glyph->bearing_y == 5,
+	      "the inverted ink is at %i,%i", glyph->bearing_x,
+	      glyph->bearing_y);
+
+	gpf_glyph_invert(glyph, 5, 1);
+
+	CHECK(ink_eq(glyph, rows), "inverting twice changed the ink");
+	CHECK(glyph->bearing_x == 1 && glyph->bearing_y == 5,
+	      "inverting twice moved the ink to %i,%i", glyph->bearing_x,
+	      glyph->bearing_y);
+
+	/* ink outside of the cell survives both inversions */
+	gpf_glyph_pixel_set(glyph, 7, 5, 1);
+	gpf_glyph_invert(glyph, 5, 1);
+	gpf_glyph_invert(glyph, 5, 1);
+
+	CHECK(ink_eq(glyph, outside), "the ink outside of the cell changed");
+
+	gpf_font_free(font);
+}
+
+/*
  * A stroke, an overlay created out of nothing and an overlay reverted all go
  * on the same journal and come back off it in order.
  */
@@ -795,6 +882,8 @@ int main(void)
 
 	test_pixel();
 	test_shift_and_flip();
+	test_rotate();
+	test_invert();
 	test_undo();
 	test_undo_overlay();
 	test_undo_family();

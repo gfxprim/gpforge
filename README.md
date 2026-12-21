@@ -117,6 +117,8 @@ Anywhere:
 |---|---|
 | `[` `]` | advance |
 | `x` `y` | flip horizontally / vertically |
+| `r` | rotate 90° clockwise |
+| `i` | invert the pixels in the cell |
 | Del | clear the glyph |
 | `v` | revert to inherited / derived |
 | `l` | next lint finding |

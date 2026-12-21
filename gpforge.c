@@ -2160,6 +2160,13 @@ static void glyph_command(int key)
 	case GP_KEY_Y:
 		gpf_glyph_flip_v(glyph);
 	break;
+	case GP_KEY_R:
+		gpf_glyph_rotate_cw(glyph);
+	break;
+	case GP_KEY_I:
+		gpf_glyph_invert(glyph, gui.font->meta.ascent,
+		                 gui.font->meta.descent);
+	break;
 	case GP_KEY_LEFT_BRACE:
 		if (glyph->advance > 0)
 			glyph->advance--;
@@ -2237,6 +2244,8 @@ static int app_on_event(gp_widget_event *ev)
 	case GP_KEY_DELETE:
 	case GP_KEY_X:
 	case GP_KEY_Y:
+	case GP_KEY_R:
+	case GP_KEY_I:
 	case GP_KEY_LEFT_BRACE:
 	case GP_KEY_RIGHT_BRACE:
 		glyph_command(input->key.key);
@@ -2386,6 +2395,22 @@ static int flip_v_on_event(gp_widget_event *ev)
 	return 0;
 }
 
+static int rotate_on_event(gp_widget_event *ev)
+{
+	if (ev->type == GP_WIDGET_EVENT_WIDGET)
+		glyph_command(GP_KEY_R);
+
+	return 0;
+}
+
+static int invert_on_event(gp_widget_event *ev)
+{
+	if (ev->type == GP_WIDGET_EVENT_WIDGET)
+		glyph_command(GP_KEY_I);
+
+	return 0;
+}
+
 static const gp_widget_json_addr app_callbacks[] = {
 	{.id = "advance_on_event", .on_event = advance_on_event},
 	{.id = "bearing_x_on_event", .on_event = bearing_x_on_event},
@@ -2410,6 +2435,7 @@ static const gp_widget_json_addr app_callbacks[] = {
 	{.id = "glyph_preview_text_on_event", .on_event = glyph_preview_text_on_event},
 	{.id = "glyph_range_del_on_event", .on_event = glyph_range_del_on_event},
 	{.id = "glyph_variant_on_event", .on_event = glyph_variant_on_event},
+	{.id = "invert_on_event", .on_event = invert_on_event},
 	{.id = "lint_on_event", .on_event = lint_on_event},
 	{.id = "move_down_on_event", .on_event = move_down_on_event},
 	{.id = "move_left_on_event", .on_event = move_left_on_event},
@@ -2419,6 +2445,7 @@ static const gp_widget_json_addr app_callbacks[] = {
 	{.id = "open_on_event", .on_event = open_on_event},
 	{.id = "paste_on_event", .on_event = paste_on_event},
 	{.id = "redo_on_event", .on_event = redo_on_event},
+	{.id = "rotate_on_event", .on_event = rotate_on_event},
 	{.id = "rule_over_on_event", .on_event = rule_over_on_event},
 	{.id = "rule_strike_on_event", .on_event = rule_strike_on_event},
 	{.id = "rule_under_on_event", .on_event = rule_under_on_event},

@@ -35,12 +35,15 @@
          {"type": "button", "btype": "copy", "halign": "fill", "on_event": "copy_on_event"},
          {"type": "button", "btype": "paste", "halign": "fill", "uid": "paste",
           "on_event": "paste_on_event"},
+         {"type": "button", "btype": "color_invert", "halign": "fill", "on_event": "invert_on_event"},
          {"type": "button", "btype": "left", "halign": "fill", "on_event": "move_left_on_event"},
          {"type": "button", "btype": "right", "halign": "fill", "on_event": "move_right_on_event"},
          {"type": "button", "btype": "up", "halign": "fill", "on_event": "move_up_on_event"},
          {"type": "button", "btype": "down", "halign": "fill", "on_event": "move_down_on_event"},
          {"type": "button", "btype": "mirror_h", "halign": "fill", "on_event": "flip_h_on_event"},
          {"type": "button", "btype": "mirror_v", "halign": "fill", "on_event": "flip_v_on_event"},
+         {"type": "button", "btype": "rotate_cw", "halign": "fill",
+          "on_event": "rotate_on_event"},
          {"type": "spinner", "min": 1, "max": 64, "val": 1, "uid": "glyph_canvas_zoom",
           "on_event": "glyph_canvas_zoom_on_event"}
        ]}

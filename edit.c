@@ -111,6 +111,85 @@ void gpf_glyph_flip_v(struct gpf_glyph *self)
 	}
 }
 
+int gpf_glyph_invert(struct gpf_glyph *self, int ascent, int descent)
+{
+	int left = 0, right = self->advance, top = ascent, bottom = -descent;
+	int col, height;
+	unsigned int w, h;
+	uint8_t *bits;
+	int ret;
+
+	if (right <= left || top <= bottom)
+		return 0;
+
+	if (self->width) {
+		left = GPF_MIN(left, self->bearing_x);
+		right = GPF_MAX(right, self->bearing_x + (int)self->width);
+		top = GPF_MAX(top, self->bearing_y);
+		bottom = GPF_MIN(bottom, self->bearing_y - (int)self->height);
+	}
+
+	w = right - left;
+	h = top - bottom;
+
+	bits = malloc((size_t)w * h);
+	if (!bits)
+		return 1;
+
+	for (height = top; height > bottom; height--) {
+		for (col = left; col < right; col++) {
+			int in_cell = col >= 0 && col < self->advance &&
+			              height <= ascent && height > -descent;
+			int pixel = gpf_glyph_pixel_get(self, col, height);
+
+			bits[(top - height) * w + col - left] =
+				in_cell ? !pixel : pixel;
+		}
+	}
+
+	/* set_bits() trims the box back to the ink */
+	ret = gpf_glyph_set_bits(self, bits, w, h, left, top);
+
+	free(bits);
+
+	return ret;
+}
+
+int gpf_glyph_rotate_cw(struct gpf_glyph *self)
+{
+	unsigned int x, y, w = self->width, h = self->height;
+	int d = ((int)w - (int)h) / 2;
+	uint8_t *bits;
+
+	if (!w)
+		return 0;
+
+	bits = malloc((size_t)w * h);
+	if (!bits)
+		return 1;
+
+	/* the old row y becomes the new column h - 1 - y */
+	for (y = 0; y < h; y++) {
+		for (x = 0; x < w; x++)
+			bits[x * h + h - 1 - y] = self->bits[y * w + x];
+	}
+
+	free(self->bits);
+
+	self->bits = bits;
+	self->width = h;
+	self->height = w;
+
+	/*
+	 * Keeps the center of the box, the rounding of an odd difference
+	 * cancels out on the next rotation.
+	 */
+	self->bearing_x += d;
+	self->bearing_y += d;
+
+	return 0;
+}
+
 void gpf_glyph_clear_ink(struct gpf_glyph *self)
 {
 	free(self->bits);
