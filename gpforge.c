@@ -1933,7 +1933,7 @@ static void export_font(void)
 
 		export_names(path, name, sizeof(name), id, sizeof(id));
 
-		ret = gpf_export_c(gui.font, id, name, f, err, sizeof(err));
+		ret = gpf_export_c(gui.font, id, name, 0, f, err, sizeof(err));
 	} else {
 		ret = gpf_bdf_write(gui.font, gui.variant, f, err, sizeof(err));
 	}

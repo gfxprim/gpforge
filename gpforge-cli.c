@@ -166,7 +166,7 @@ static void usage(const char *name)
 	        "       %s dump   <font.bdf|dir>\n"
 	        "       %s face   <font.bdf|dir> <variant>\n"
 	        "       %s lint   <font.bdf|dir>\n"
-	        "       %s c      <font.bdf|dir> <font_id> <family-name>\n"
+	        "       %s c [-n] <font.bdf|dir> <font_id> <family-name>\n"
 	        "       %s bdf    <font.bdf|dir> <variant>\n",
 	        name, name, name, name, name, name, name);
 }
@@ -195,18 +195,28 @@ int main(int argc, char *argv[])
 	}
 
 	if (!strcmp(argv[1], "c")) {
-		if (argc < 5) {
+		unsigned int flags = 0;
+		char **args = argv + 2;
+
+		/* -n exports the normal weight only */
+		if (!strcmp(args[0], "-n")) {
+			flags |= GPF_EXPORT_NO_BOLD;
+			args++;
+		}
+
+		if (argc - (args - argv) < 3) {
 			usage(argv[0]);
 			return 1;
 		}
 
-		font = load(argv[2], err, sizeof(err));
+		font = load(args[0], err, sizeof(err));
 		if (!font) {
 			fprintf(stderr, "%s\n", err);
 			return 1;
 		}
 
-		if (gpf_export_c(font, argv[3], argv[4], stdout, err, sizeof(err))) {
+		if (gpf_export_c(font, args[1], args[2], flags, stdout, err,
+		                 sizeof(err))) {
 			fprintf(stderr, "%s\n", err);
 			gpf_font_free(font);
 			return 1;

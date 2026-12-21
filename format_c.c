@@ -515,9 +515,15 @@ static void emit_face(FILE *f, struct gpf_font *font, enum gpf_variant_id id,
  * nobody drew is the emboldened one, which is what the compiled in fonts have
  * had all along.  The proportional pair only when the font really has a
  * proportional variant, or `regular` would be a second copy of `mono`.
+ * Unless the bold faces were asked to be left out.
  */
-static int face_wanted(struct gpf_font *font, enum gpf_variant_id id)
+static int face_wanted(struct gpf_font *font, enum gpf_variant_id id,
+                       unsigned int flags)
 {
+	if ((flags & GPF_EXPORT_NO_BOLD) &&
+	    (id == GPF_BOLD || id == GPF_BOLD_MONO))
+		return 0;
+
 	if (id == GPF_MONO || id == GPF_BOLD_MONO)
 		return 1;
 
@@ -553,7 +559,7 @@ static void count_dropped(struct gpf_font *font, unsigned int *kept,
 }
 
 int gpf_export_c(struct gpf_font *font, const char *font_id, const char *name,
-                 FILE *f, char *err, size_t err_len)
+                 unsigned int flags, FILE *f, char *err, size_t err_len)
 {
 	int tables[GPF_VARIANTS][RANGES_MAX] = {};
 	gp_glyph_offset *offsets[GPF_VARIANTS][RANGES_MAX] = {};
@@ -594,7 +600,7 @@ int gpf_export_c(struct gpf_font *font, const char *font_id, const char *name,
 	fprintf(f, "#include <text/gp_font.h>\n\n");
 
 	for (id = 0; id < GPF_VARIANTS; id++) {
-		if (!face_wanted(font, id))
+		if (!face_wanted(font, id, flags))
 			continue;
 
 		if (variant_offsets(font, id, &store, tables[id], offsets[id]))
@@ -616,7 +622,7 @@ int gpf_export_c(struct gpf_font *font, const char *font_id, const char *name,
 	}
 
 	for (id = 0; id < GPF_VARIANTS; id++) {
-		if (!face_wanted(font, id))
+		if (!face_wanted(font, id, flags))
 			continue;
 
 		emit_face(f, font, id, font_id, tables[id], owners[id]);
@@ -642,7 +648,7 @@ int gpf_export_c(struct gpf_font *font, const char *font_id, const char *name,
 	fprintf(f, "\t.fonts = {\n");
 
 	for (id = 0; id < GPF_VARIANTS; id++) {
-		if (!face_wanted(font, id))
+		if (!face_wanted(font, id, flags))
 			continue;
 
 		fprintf(f, "\t\t&%s,\n", var_id(id));

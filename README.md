@@ -140,7 +140,7 @@ gpforge-cli write  <dir> <out-dir>                  # rewrite a directory
 gpforge-cli dump   <font.bdf|dir>                   # the model, as text
 gpforge-cli face   <font.bdf|dir> <variant>         # one resolved face
 gpforge-cli lint   <font.bdf|dir>                   # the checks
-gpforge-cli c      <font.bdf|dir> <id> <name>       # a gfxprim C font
+gpforge-cli c [-n] <font.bdf|dir> <id> <name>       # a gfxprim C font, -n no bold
 gpforge-cli bdf    <font.bdf|dir> <variant>         # one variant as BDF
 ```
 
