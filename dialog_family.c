@@ -40,14 +40,12 @@ static const char *dialog_json =
 "       \"align\": \"fill\",\n"
 "       \"widgets\": [\n"
 "        {\"type\": \"frame\", \"title\": \"Line box\", \"align\": \"fill\",\n"
-"         \"widget\": {\"cols\": 2, \"rows\": 5, \"border\": \"none\",\n"
+"         \"widget\": {\"cols\": 2, \"rows\": 4, \"border\": \"none\",\n"
 "          \"widgets\": [\n"
-"           {\"type\": \"label\", \"text\": \"size\", \"halign\": \"right\"},\n"
 "           {\"type\": \"label\", \"text\": \"ascent\", \"halign\": \"right\"},\n"
 "           {\"type\": \"label\", \"text\": \"descent\", \"halign\": \"right\"},\n"
 "           {\"type\": \"label\", \"text\": \"line gap\", \"halign\": \"right\"},\n"
 "           {\"type\": \"label\", \"text\": \"mono advance\", \"halign\": \"right\"},\n"
-"           {\"type\": \"spinner\", \"uid\": \"size\", \"on_event\": \"check\"},\n"
 "           {\"type\": \"spinner\", \"uid\": \"ascent\", \"on_event\": \"check\"},\n"
 "           {\"type\": \"spinner\", \"uid\": \"descent\", \"on_event\": \"check\"},\n"
 "           {\"type\": \"spinner\", \"uid\": \"line_gap\"},\n"
@@ -160,7 +158,6 @@ static const struct field {
 } fields[] = {
 #define FIELD(name, min, max) \
 	{#name, offsetof(struct gpf_family_meta, name), min, max}
-	FIELD(size, 1, 255),
 	FIELD(ascent, 1, 255),
 	FIELD(descent, 0, 255),
 	FIELD(line_gap, 0, 255),
@@ -234,11 +231,7 @@ static void check(void)
 	gp_widget *note = gp_widget_by_uid(uids, "note", GP_WIDGET_LABEL);
 	gp_widget *ok = gp_widget_by_uid(uids, "ok", GP_WIDGET_BUTTON);
 	int ascent = spinner_val("ascent");
-	int size = spinner_val("size");
 	const char *msg = "";
-
-	if (size < ascent || size > ascent + spinner_val("descent"))
-		msg = "the size is not within the line box";
 
 	if (spinner_val("x_height") > ascent)
 		msg = "the x-height is above the ascent";

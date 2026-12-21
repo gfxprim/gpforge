@@ -29,9 +29,6 @@ struct bdf_state {
 	char encoding[BDF_NAME_MAX];
 	int spacing_mono;
 	int latin2;
-	/* SIZE says the point size and the resolution it is meant at */
-	int size_pt;
-	int res_y;
 };
 
 /*
@@ -259,35 +256,6 @@ static int read_glyph(struct bdf_state *state, FILE *f,
 }
 
 /*
- * The design square, which BDF says twice and gets wrong at least once per
- * file: HaxorSquare-8x8 kept the PIXEL_SIZE of the twelve pixel font it was
- * edited from, HaxorNarrow-16 kept a SIZE of 13, and HaxorNarrow-15 has no
- * PIXEL_SIZE at all.  So take the first one that is not absurd — a design
- * square is at least the ascent and at most the whole box — and fall back to
- * the box.
- */
-static void measure_size(struct bdf_state *state)
-{
-	struct gpf_family_meta *m = &state->font->meta;
-	int box = m->ascent + m->descent;
-	int vals[2] = {m->size, 0};
-	int i;
-
-	if (state->size_pt && state->res_y)
-		vals[1] = (state->size_pt * state->res_y + 36) / 72;
-
-	for (i = 0; i < 2; i++) {
-		if (vals[i] < m->ascent || vals[i] > box)
-			continue;
-
-		m->size = vals[i];
-		return;
-	}
-
-	m->size = box;
-}
-
-/*
  * The metadata BDF does not have is measured off the glyphs.
  */
 static void measure(struct gpf_font *font, struct gpf_variant *variant)
@@ -386,20 +354,6 @@ struct gpf_font *gpf_bdf_read(const char *path, char *err, size_t err_len)
 			continue;
 		}
 
-		if (!strcmp(kw, "PIXEL_SIZE")) {
-			state.font->meta.size = strtol(val, NULL, 10);
-			continue;
-		}
-
-		if (!strcmp(kw, "SIZE")) {
-			char *end;
-
-			state.size_pt = strtol(val, &end, 10);
-			strtol(end, &end, 10);
-			state.res_y = strtol(end, NULL, 10);
-			continue;
-		}
-
 		if (!strcmp(kw, "FONT_ASCENT")) {
 			state.font->meta.ascent = strtol(val, NULL, 10);
 			continue;
@@ -468,7 +422,6 @@ struct gpf_font *gpf_bdf_read(const char *path, char *err, size_t err_len)
 	}
 
 	measure(state.font, state.variant);
-	measure_size(&state);
 
 	return state.font;
 err:
@@ -658,7 +611,11 @@ int gpf_bdf_write(struct gpf_font *font, enum gpf_variant_id id, FILE *f,
 	 */
 	spacing = (mono && ext.fixed) ? "M" : "P";
 
-	size = m->size > 0 ? m->size : m->ascent + m->descent;
+	/*
+	 * The line box, which is what the X bitmap fonts say: a font asked for
+	 * at N pixels has lines N pixels tall.
+	 */
+	size = m->ascent + m->descent;
 
 	/* AVERAGE_WIDTH is in tenths of a pixel */
 	avg = (10 * ext.advances + ext.cnt / 2) / ext.cnt;

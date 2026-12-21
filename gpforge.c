@@ -238,8 +238,8 @@ static void update_family(void)
 		return;
 	}
 
-	gp_widget_label_printf(gui.family_label, "%s %i",
-	                       gui.font->meta.family, gui.font->meta.size);
+	gp_widget_label_printf(gui.family_label, "%s %i", gui.font->meta.family,
+	                       gui.font->meta.ascent + gui.font->meta.descent);
 }
 
 static void button_enable(gp_widget *self)
@@ -1605,7 +1605,7 @@ static void create_font(void)
 	struct gpf_font *font;
 	int advance = 8;
 
-	gpf_family_meta_guess(&meta, NULL, 16, 12, 4, advance);
+	gpf_family_meta_guess(&meta, NULL, 12, 4, advance);
 
 	if (gpf_dialog_family(&meta, &authors, &advance)) {
 		gp_vec_free(authors);

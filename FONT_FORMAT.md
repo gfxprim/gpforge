@@ -41,7 +41,6 @@ font with no proportional work done has no `regular`.
 
 ```
 family         Haxor Narrow
-size           18
 ascent         18
 descent        5
 line_gap       0
@@ -66,7 +65,6 @@ block          U+0370 U+03FF Greek and Coptic
 | keyword | value | meaning |
 |---|---|---|
 | `family` | text | the family name, as a consumer looks it up |
-| `size` | int | the pixel size the font calls itself |
 | `ascent`, `descent` | int | the line box, both positive, from the baseline |
 | `line_gap` | int | extra leading between lines |
 | `em` | int | the size the font is meant to be **read** as |

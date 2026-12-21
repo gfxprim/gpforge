@@ -61,7 +61,6 @@ static void font_cmp(struct gpf_font *a, struct gpf_font *b)
 
 	CHECK(!strcmp(ma->family, mb->family), "family '%s' != '%s'",
 	      ma->family, mb->family);
-	CHECK(ma->size == mb->size, "size %i != %i", ma->size, mb->size);
 	CHECK(ma->ascent == mb->ascent, "ascent %i != %i", ma->ascent, mb->ascent);
 	CHECK(ma->descent == mb->descent, "descent %i != %i", ma->descent, mb->descent);
 	CHECK(ma->em == mb->em, "em %i != %i", ma->em, mb->em);
@@ -198,7 +197,6 @@ static struct gpf_font *build(void)
 	};
 
 	snprintf(m->family, sizeof(m->family), "Test Font");
-	m->size = 8;
 	m->ascent = 6;
 	m->descent = 2;
 	m->em = 6;
@@ -593,7 +591,7 @@ static void test_create(const char *dir)
 	struct gpf_font *font, *read;
 	struct gpf_variant *mono;
 
-	gpf_family_meta_guess(&meta, "", 16, 12, 4, 9);
+	gpf_family_meta_guess(&meta, "", 12, 4, 9);
 
 	CHECK(!strcmp(meta.family, "New"), "an empty family is '%s'",
 	      meta.family);

@@ -233,8 +233,6 @@ struct gpf_family_meta {
 	/** @brief SPDX license name. */
 	char license[GPF_NAME_MAX];
 
-	/** @brief Font size. */
-	int size;
 	/** @brief Font ascent. */
 	int ascent;
 	/** @brief Font descent. */
@@ -353,13 +351,12 @@ void gpf_font_free(struct gpf_font *self);
  *
  * @param meta The metadata to fill in.
  * @param family A family name, "New" is used when NULL or empty.
- * @param size Font size.
  * @param ascent Font ascent.
  * @param descent Font descent.
  * @param advance The mono advance, used as the ch_width.
  */
 void gpf_family_meta_guess(struct gpf_family_meta *meta, const char *family,
-                           int size, int ascent, int descent, int advance);
+                           int ascent, int descent, int advance);
 
 /**
  * @brief Creates a new font.

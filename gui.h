@@ -124,7 +124,7 @@ struct gpf_gui {
 	gp_widget *blocks;
 	/** @brief The canvas zoom spinner. */
 	gp_widget *glyph_canvas_zoom_widget;
-	/** @brief The family name and size. */
+	/** @brief The family name and the line box height. */
 	gp_widget *family_label;
 	/** @brief The accented letters strip, see glyph_accents.h. */
 	gp_widget *glyph_accents;

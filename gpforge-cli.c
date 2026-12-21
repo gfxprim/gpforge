@@ -80,8 +80,8 @@ static void dump(struct gpf_font *font)
 	size_t j;
 
 	printf("family %s\n", m->family);
-	printf("size %i ascent %i descent %i line_gap %i\n",
-	       m->size, m->ascent, m->descent, m->line_gap);
+	printf("ascent %i descent %i line_gap %i\n",
+	       m->ascent, m->descent, m->line_gap);
 	printf("em %i x_height %i cap_height %i ch_width %i\n",
 	       m->em, m->x_height, m->cap_height, m->ch_width);
 	printf("underline %i %i strikethrough %i %i overline %i %i\n",

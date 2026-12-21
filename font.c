@@ -70,14 +70,13 @@ struct gpf_font *gpf_font_new(void)
 }
 
 void gpf_family_meta_guess(struct gpf_family_meta *meta, const char *family,
-                           int size, int ascent, int descent, int advance)
+                           int ascent, int descent, int advance)
 {
 	memset(meta, 0, sizeof(*meta));
 
 	snprintf(meta->family, sizeof(meta->family), "%s",
 	         family && *family ? family : "New");
 
-	meta->size = size;
 	meta->ascent = ascent;
 	meta->descent = descent;
 
@@ -124,7 +123,6 @@ int gpf_family_meta_same(const struct gpf_family_meta *a,
 {
 	return !strcmp(a->family, b->family) &&
 	       !strcmp(a->license, b->license) &&
-	       a->size == b->size &&
 	       a->ascent == b->ascent &&
 	       a->descent == b->descent &&
 	       a->line_gap == b->line_gap &&
