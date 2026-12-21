@@ -181,6 +181,12 @@ const struct gpf_ucode_block gpf_ucode_blocks[GPF_UCODE_BLOCKS] = {
 	{0xfe70, 0xfeff, "Arabic Presentation Forms-B", 0, 0},
 	{0xff00, 0xffef, "Halfwidth and Fullwidth Forms", 0, 0},
 	{0xfff0, 0xffff, "Specials", 0, 0},
+	{0x1f100, 0x1f1ff, "Enclosed Alphanumeric Supplement", 0, 0},
+	{0x1f300, 0x1f5ff, "Miscellaneous Symbols and Pictographs", 0, 0},
+	{0x1f600, 0x1f64f, "Emoticons", 0, 0},
+	{0x1f650, 0x1f67f, "Ornamental Dingbats", 0, 0},
+	{0x1f680, 0x1f6ff, "Transport and Map Symbols", 0, 0},
+	{0x1f900, 0x1f9ff, "Supplemental Symbols and Pictographs", 0, 0},
 	{}
 };
 

@@ -4,7 +4,8 @@
  */
 /**
  * @file unicode_blocks.h
- * @brief The BMP part of unicode block table and the blocks of a font.
+ * @brief The BMP and the SMP symbol parts of unicode block table and the
+ *        blocks of a font.
  *
  * The global table lists every unicode block, a font's block list is made of
  * copies of its entries with the coverage filled in.
@@ -43,7 +44,7 @@ struct gpf_ucode_block {
 /**
  * @brief The number of blocks in gpf_ucode_blocks, the terminator included.
  */
-#define GPF_UCODE_BLOCKS 165
+#define GPF_UCODE_BLOCKS 171
 
 /**
  * @brief A NULL name terminated array of unicode blocks.

@@ -38,10 +38,25 @@ static const struct range ranges[] = {
 	{0x2070, 0x208e, "subsuper", "GP_UCODE_SUB_SUPER"},
 	{0x2190, 0x21ff, "arrows", "GP_UCODE_ARROWS"},
 	{0x2500, 0x257f, "box", "GP_UCODE_BOX"},
+	{0x25a0, 0x25ff, "geometric", "GP_UCODE_GEOMETRIC"},
+	{0x2600, 0x26ff, "misc_symbols", "GP_UCODE_MISC_SYMBOLS"},
+	{0x2700, 0x27bf, "dingbats", "GP_UCODE_DINGBATS"},
 	{0x3041, 0x3096, "hiragana", "GP_UCODE_HIRAGANA"},
 	{0x30a0, 0x30ff, "katakana", "GP_UCODE_KATAKANA"},
+	{0x1f100, 0x1f1ff, "enclosed_alnum", "GP_UCODE_ENCLOSED_ALNUM"},
+	{0x1f300, 0x1f5ff, "pictographs", "GP_UCODE_PICTOGRAPHS"},
+	{0x1f600, 0x1f64f, "emoticons", "GP_UCODE_EMOTICONS"},
+	{0x1f650, 0x1f67f, "ornamental_dingbats", "GP_UCODE_ORNAMENTAL_DINGBATS"},
+	{0x1f680, 0x1f6ff, "transport", "GP_UCODE_TRANSPORT"},
+	{0x1f900, 0x1f9ff, "sup_pictographs", "GP_UCODE_SUP_PICTOGRAPHS"},
 	{}
 };
+
+/* The per variant tables below are indexed by the range */
+#define RANGES_MAX 32
+
+_Static_assert(sizeof(ranges) / sizeof(ranges[0]) - 1 <= RANGES_MAX,
+               "too many ranges");
 
 /* the C symbol a variant's tables and face are named with */
 static const char *var_id(enum gpf_variant_id id)
@@ -351,8 +366,8 @@ static int variant_offsets(struct gpf_font *font,
  * with the very same table, which is the case for a range nobody redrew, or the
  * variant itself.
  */
-static enum gpf_variant_id offsets_owner(int tables[][16],
-                                         gp_glyph_offset *offsets[][16],
+static enum gpf_variant_id offsets_owner(int tables[][RANGES_MAX],
+                                         gp_glyph_offset *offsets[][RANGES_MAX],
                                          enum gpf_variant_id id, unsigned int i)
 {
 	size_t size = (ranges[i].max - ranges[i].min + 1) * sizeof(gp_glyph_offset);
@@ -538,9 +553,9 @@ static void count_dropped(struct gpf_font *font, unsigned int *kept,
 int gpf_export_c(struct gpf_font *font, const char *font_id, const char *name,
                  FILE *f, char *err, size_t err_len)
 {
-	int tables[GPF_VARIANTS][16] = {};
-	gp_glyph_offset *offsets[GPF_VARIANTS][16] = {};
-	enum gpf_variant_id owners[GPF_VARIANTS][16] = {};
+	int tables[GPF_VARIANTS][RANGES_MAX] = {};
+	gp_glyph_offset *offsets[GPF_VARIANTS][RANGES_MAX] = {};
+	enum gpf_variant_id owners[GPF_VARIANTS][RANGES_MAX] = {};
 	struct glyph_store store = {
 		.data = gp_vec_new(0, 1),
 		.starts = gp_vec_new(0, sizeof(size_t)),
