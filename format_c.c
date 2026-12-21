@@ -310,9 +310,10 @@ static void emit_glyphs(FILE *f, const struct glyph_store *store)
 }
 
 /*
- * The offsets of a variant, one table per range it has glyphs in, with the
- * records they point to added to the store.  Sets tables[] to which ranges the
- * variant has glyphs in; returns non-zero on allocation failure.
+ * The offsets of a variant, one table per range it has glyphs in and always
+ * one for the ASCII, with the records they point to added to the store.  Sets
+ * tables[] to which ranges the variant has tables for; returns non-zero on
+ * allocation failure.
  */
 static int variant_offsets(struct gpf_font *font,
                            enum gpf_variant_id id, struct glyph_store *store,
@@ -324,7 +325,8 @@ static int variant_offsets(struct gpf_font *font,
 	for (i = 0; ranges[i].max; i++) {
 		size_t cnt = ranges[i].max - ranges[i].min + 1;
 
-		tables[i] = range_has_glyphs(font, id, &ranges[i]);
+		/* gfxprim looks the ASCII up as the first table, it's always there */
+		tables[i] = !i || range_has_glyphs(font, id, &ranges[i]);
 		if (!tables[i])
 			continue;
 
@@ -624,7 +626,7 @@ int gpf_export_c(struct gpf_font *font, const char *font_id, const char *name,
 
 	/* the blocks the family has, named the way gfxprim names them */
 	for (i = 0; ranges[i].max; i++) {
-		if (!tables[GPF_MONO][i])
+		if (!range_has_glyphs(font, GPF_MONO, &ranges[i]))
 			continue;
 
 		if (blocks[0])
