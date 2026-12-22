@@ -415,6 +415,15 @@ struct gpf_variant *gpf_font_variant(struct gpf_font *self,
                                      enum gpf_variant_id id, int create);
 
 /**
+ * @brief Returns whether the bold variants embolden what they do not draw.
+ *
+ * @param self A font.
+ * @return One unless a bold variant has derive none, which is the case of a
+ *         font too small to have bold letters.
+ */
+int gpf_font_bold_derives(const struct gpf_font *self);
+
+/**
  * @brief Returns the number of glyph entries in a variant.
  *
  * @param self A font variant.

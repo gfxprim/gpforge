@@ -228,6 +228,22 @@ static int mono_cell(struct gpf_font *font)
 	return mono->advance;
 }
 
+/*
+ * Whether a bold variant emboldens what it does not draw, or keeps it as it
+ * is with derive none, for a font too small to have bold glyphs.  A font
+ * without the variant answers for it, which is yes unless the other bold
+ * variant says no.
+ */
+static int derives(struct gpf_font *font, enum gpf_variant_id id)
+{
+	struct gpf_variant *variant = font->variants[id];
+
+	if (!variant)
+		return gpf_font_bold_derives(font);
+
+	return variant->derive_embolden;
+}
+
 static int resolve_bold_mono(struct gpf_font *font, uint32_t code,
                              struct gpf_resolved *res, int depth)
 {
@@ -248,6 +264,14 @@ static int resolve_bold_mono(struct gpf_font *font, uint32_t code,
 	if (resolve_mono(font, code, res, depth))
 		return 1;
 
+	res->ink_from = GPF_MONO;
+
+	if (!derives(font, GPF_BOLD_MONO)) {
+		res->prov = GPF_PROV_INHERITED;
+		apply_metrics(&res->glyph, entry);
+		return 0;
+	}
+
 	/* bold-mono keeps the cell the monospace family shares */
 	if (gpf_embolden(&res->glyph, mono_cell(font))) {
 		gpf_resolved_clear(res);
@@ -255,7 +279,6 @@ static int resolve_bold_mono(struct gpf_font *font, uint32_t code,
 	}
 
 	res->prov = GPF_PROV_EMBOLDENED;
-	res->ink_from = GPF_MONO;
 
 	apply_metrics(&res->glyph, entry);
 
@@ -330,17 +353,21 @@ static int resolve_bold(struct gpf_font *font, uint32_t code,
 	                          has_mono ? &mono.glyph : NULL)) {
 		/* 2. regular overrides the ink, embolden the shape it should */
 		glyph_move(&res->glyph, &regular.glyph);
-
-		/* proportional, so the pixel goes on the advance below */
-		if (gpf_embolden(&res->glyph, 0)) {
-			gpf_resolved_clear(&mono);
-			gpf_resolved_clear(res);
-			return 1;
-		}
-
-		res->prov = GPF_PROV_EMBOLDENED;
 		res->ink_from = GPF_REGULAR;
-		widen = 1;
+
+		if (!derives(font, GPF_BOLD)) {
+			res->prov = GPF_PROV_INHERITED;
+		} else {
+			/* proportional, so the pixel goes on the advance below */
+			if (gpf_embolden(&res->glyph, 0)) {
+				gpf_resolved_clear(&mono);
+				gpf_resolved_clear(res);
+				return 1;
+			}
+
+			res->prov = GPF_PROV_EMBOLDENED;
+			widen = 1;
+		}
 	} else {
 		/* 3. whatever bold-mono has, hand fix or embolden */
 		struct gpf_resolved bold_mono = {0};

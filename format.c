@@ -184,6 +184,9 @@ static int write_variant(struct gpf_font *font, struct gpf_variant *variant,
 
 	if (variant->derive_embolden)
 		fprintf(f, "%-9s %s\n", "derive", "embolden");
+	else if (variant->id == GPF_BOLD_MONO || variant->id == GPF_BOLD)
+		/* bold derives unless it says so, see gpf_font_variant() */
+		fprintf(f, "%-9s %s\n", "derive", "none");
 
 	if (variant->advance)
 		fprintf(f, "%-9s %i\n", "advance", variant->advance);
@@ -1130,11 +1133,14 @@ static int read_variant(struct gpf_font *font, enum gpf_variant_id id,
 		}
 
 		if (!strcmp(key, "derive")) {
-			if (strcmp(val, "embolden")) {
+			if (!strcmp(val, "embolden"))
+				variant->derive_embolden = 1;
+			else if (!strcmp(val, "none"))
+				variant->derive_embolden = 0;
+			else {
 				perr(&p, "unknown derive '%s'", val);
 				goto err;
 			}
-			variant->derive_embolden = 1;
 			continue;
 		}
 

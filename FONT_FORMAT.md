@@ -124,7 +124,7 @@ advance   10
 | `variant` | variant name | must match the file name |
 | `parent` | variant name | must be the lattice parent below; absent in `mono` |
 | `spacing` | `mono` or `proportional` | |
-| `derive` | `embolden` | optional |
+| `derive` | `embolden` or `none` | optional, bold variants default to `embolden` |
 | `advance` | int | the cell of a monospace variant, see below |
 
 The lattice is fixed — a variant is exactly one parent plus an optional
@@ -138,6 +138,10 @@ mono                        base, every glyph stored
 ```
 
 `bold` hangs off `regular` because the proportional metrics have to reach it.
+
+A bold variant emboldens the glyphs it does not draw unless its header says
+`derive none`, which keeps them exactly as its parent has them, for a font too
+small for bold letters.
 
 The header `advance` is the advance a monospace variant is drawn to. It is not
 inherited as a metric — every ink block carries its own — but it is the cell

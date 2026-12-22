@@ -210,6 +210,17 @@ struct gpf_variant *gpf_font_variant(struct gpf_font *self,
 	return variant;
 }
 
+int gpf_font_bold_derives(const struct gpf_font *self)
+{
+	if (self->variants[GPF_BOLD_MONO])
+		return self->variants[GPF_BOLD_MONO]->derive_embolden;
+
+	if (self->variants[GPF_BOLD])
+		return self->variants[GPF_BOLD]->derive_embolden;
+
+	return 1;
+}
+
 /*
  * Returns the index of code, or the index it would be inserted at.
  */

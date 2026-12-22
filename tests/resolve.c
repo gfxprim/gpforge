@@ -240,6 +240,58 @@ static void test_lattice(struct gpf_font *font)
 }
 
 /*
+ * A bold variant with derive none keeps what it does not draw as it
+ * is, for a font too small to have bold glyphs.
+ */
+static void test_no_derive(struct gpf_font *font)
+{
+	static const struct expect expects[] = {
+		{GPF_BOLD_MONO, 'A', GPF_PROV_INHERITED, 10, a_rows,
+		 "bold-mono with derive none keeps the base as it is"},
+		{GPF_BOLD_MONO, 'y', GPF_PROV_STORED, 10, y_fixed_rows,
+		 "a hand fix in bold-mono is still used with derive none"},
+		{GPF_BOLD, 'i', GPF_PROV_INHERITED, 3, i_regular_rows,
+		 "step 2 with derive none keeps regular's ink and advance"},
+	};
+	unsigned int i;
+
+	font->variants[GPF_BOLD_MONO]->derive_embolden = 0;
+	font->variants[GPF_BOLD]->derive_embolden = 0;
+
+	for (i = 0; i < sizeof(expects)/sizeof(expects[0]); i++)
+		check(font, &expects[i]);
+
+	font->variants[GPF_BOLD_MONO]->derive_embolden = 1;
+	font->variants[GPF_BOLD]->derive_embolden = 1;
+}
+
+/*
+ * A font that has no bold variant still has bold, emboldened, which is most
+ * fonts: only the hand fixes need a bold file.
+ */
+static void test_no_bold_variant(struct gpf_font *font)
+{
+	static const struct expect expects[] = {
+		{GPF_BOLD_MONO, 'A', GPF_PROV_EMBOLDENED, 10, a_bold_rows,
+		 "bold-mono with no bold-mono variant emboldens the base"},
+		{GPF_BOLD, 'i', GPF_PROV_EMBOLDENED, 4, i_regular_bold_rows,
+		 "step 2 with no bold variant emboldens regular's ink"},
+	};
+	struct gpf_variant *bold_mono = font->variants[GPF_BOLD_MONO];
+	struct gpf_variant *bold = font->variants[GPF_BOLD];
+	unsigned int i;
+
+	font->variants[GPF_BOLD_MONO] = NULL;
+	font->variants[GPF_BOLD] = NULL;
+
+	for (i = 0; i < sizeof(expects)/sizeof(expects[0]); i++)
+		check(font, &expects[i]);
+
+	font->variants[GPF_BOLD_MONO] = bold_mono;
+	font->variants[GPF_BOLD] = bold;
+}
+
+/*
  * The composed Á emboldens as a whole in bold-mono, it is not composed out of
  * two emboldened halves.
  */
@@ -684,6 +736,8 @@ int main(void)
 	font = build();
 
 	test_lattice(font);
+	test_no_derive(font);
+	test_no_bold_variant(font);
 	test_composed_embolden(font);
 	test_compose_follows_base(font);
 	test_missing(font);
