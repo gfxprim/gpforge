@@ -697,13 +697,15 @@ void gpf_gui_edit_commit(void)
 
 /*
  * The font has changed, or it has just been written.  The save button is the
- * one thing that says which, so it follows this and nothing else.
+ * one thing that says which, so it follows this — and a font imported from a
+ * BDF or a new one, which has no directory yet, since saving is how it gets
+ * one.
  */
 void gpf_gui_set_dirty(int dirty)
 {
 	gui.dirty = dirty;
 
-	if (dirty)
+	if (dirty || (gui.font && !gui.save_path))
 		button_enable(gui.save_button);
 	else
 		button_disable(gui.save_button, gui.export_button);
