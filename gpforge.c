@@ -697,15 +697,14 @@ void gpf_gui_edit_commit(void)
 
 /*
  * The font has changed, or it has just been written.  The save button is the
- * one thing that says which, so it follows this — and a font imported from a
- * BDF or a new one, which has no directory yet, since saving is how it gets
- * one.
+ * one thing that says which, so it follows this — and a font with no
+ * directory yet, since saving is how it gets one.
  */
 void gpf_gui_set_dirty(int dirty)
 {
 	gui.dirty = dirty;
 
-	if (dirty || (gui.font && !gui.save_path))
+	if (dirty || (gui.font && !gui.path))
 		button_enable(gui.save_button);
 	else
 		button_disable(gui.save_button, gui.export_button);
@@ -1484,7 +1483,7 @@ static struct gpf_font *load(const char *path, char *err, size_t err_len)
  * the previous one.  The undo journal goes with it: it holds glyphs of a font
  * that is no longer here.
  */
-static void font_set(struct gpf_font *font, const char *path, char *save_path)
+static void font_set(struct gpf_font *font, char *path)
 {
 	gpf_gui_invalidate();
 
@@ -1493,11 +1492,10 @@ static void font_set(struct gpf_font *font, const char *path, char *save_path)
 
 	gpf_font_free(gui.font);
 	gpf_undo_free(gui.undo);
-	free(gui.save_path);
+	free(gui.path);
 
 	gui.font = font;
 	gui.path = path;
-	gui.save_path = save_path;
 	gui.undo = gpf_undo_new();
 
 	gpf_gui_set_dirty(0);
@@ -1595,7 +1593,12 @@ static void open_font(void)
 	}
 
 	/* a directory is its own save target, a BDF is not */
-	font_set(font, path, is_dir(path) ? strdup(path) : NULL);
+	if (!is_dir(path)) {
+		free(path);
+		path = NULL;
+	}
+
+	font_set(font, path);
 }
 
 /*
@@ -1626,7 +1629,7 @@ static void create_font(void)
 
 	font->authors = authors;
 
-	font_set(font, "", NULL);
+	font_set(font, NULL);
 }
 
 static void new_font(void)
@@ -1801,18 +1804,16 @@ out:
 static void save(void)
 {
 	char err[GPF_ERR_MAX] = "";
-	const char *path;
+	char *path = gui.path;
 
 	if (!gui.font)
 		return;
 
-	path = gui.save_path ? gui.save_path : gui.path;
-
 	/*
-	 * A font imported from a BDF has no directory of its own yet, so the
-	 * first save asks for one.
+	 * A font imported from a BDF, or a new one, has no directory of its
+	 * own yet, so the first save asks for one.
 	 */
-	if (!is_dir(path)) {
+	if (!path) {
 		gp_dialog *dialog = gp_dialog_file_save_new(NULL, NULL);
 		const char *picked;
 
@@ -1825,22 +1826,25 @@ static void save(void)
 		}
 
 		picked = gp_dialog_file_path(dialog);
-
-		free(gui.save_path);
-		gui.save_path = picked ? strdup(picked) : NULL;
+		path = picked ? strdup(picked) : NULL;
 
 		gp_dialog_free(dialog);
 
-		if (!gui.save_path)
+		if (!path)
 			return;
-
-		path = gui.save_path;
 	}
 
 	if (gpf_font_write(gui.font, path, err, sizeof(err))) {
 		gp_dialog_msg_printf_run(GP_DIALOG_MSG_ERR, "Save", "%s", err);
+
+		/* not written, so it is asked again the next time */
+		if (path != gui.path)
+			free(path);
+
 		return;
 	}
+
+	gui.path = path;
 
 	/* the file has the smallest form, so the editor should show it too */
 	gpf_font_simplify(gui.font);
@@ -2487,14 +2491,16 @@ int main(int argc, char *argv[])
 	gp_widgets_getopt(&argc, &argv);
 
 	/* starting with nothing open is a way to start: open or new comes next */
-	gui.path = argv[0];
-
-	if (gui.path) {
-		gui.font = load(gui.path, err, sizeof(err));
+	if (argv[0]) {
+		gui.font = load(argv[0], err, sizeof(err));
 		if (!gui.font) {
 			fprintf(stderr, "%s\n", err);
 			return 1;
 		}
+
+		/* a directory is its own save target, a BDF is not */
+		if (is_dir(argv[0]))
+			gui.path = strdup(argv[0]);
 	}
 
 	gui.code = 'A';

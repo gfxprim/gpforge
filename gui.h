@@ -49,11 +49,9 @@ struct gpf_block_sel {
 struct gpf_gui {
 	/** @brief The font being edited, NULL when there is none. */
 	struct gpf_font *font;
-	/** @brief The path the font was opened from. */
-	const char *path;
-	/** @brief Where a font imported from a BDF is saved, once it has been
-	 *         asked. */
-	char *save_path;
+	/** @brief The directory the font is saved into, NULL until it has one:
+	 *         a font imported from a BDF or a new one. */
+	char *path;
 
 	/** @brief The variant being edited. */
 	enum gpf_variant_id variant;
