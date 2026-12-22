@@ -282,7 +282,8 @@ static void test_undo_family(void)
 	font->meta.x_height = 3;
 	before = font->meta;
 
-	CHECK(!gpf_undo_family(undo, font, &before, NULL), "setting the same failed");
+	CHECK(!gpf_undo_family(undo, font, &before, NULL, 1),
+	      "setting the same failed");
 	CHECK(!gpf_undo_can_undo(undo), "setting the same made an entry");
 
 	/* a stroke, then the metadata, then another stroke */
@@ -295,7 +296,7 @@ static void test_undo_family(void)
 	meta.ascent = 7;
 	meta.x_height = 4;
 
-	CHECK(!gpf_undo_family(undo, font, &meta, NULL), "the set failed");
+	CHECK(!gpf_undo_family(undo, font, &meta, NULL, 1), "the set failed");
 	CHECK(gpf_family_meta_same(&font->meta, &meta), "the set did not set");
 
 	glyph = gpf_variant_glyph(mono, 'A');
@@ -335,9 +336,58 @@ static void test_undo_family(void)
 
 	meta.em = 12;
 
-	gpf_undo_family(undo, font, &meta, NULL);
+	gpf_undo_family(undo, font, &meta, NULL, 1);
 
 	CHECK(!gpf_undo_can_redo(undo), "the redo survived a new change");
+
+	gpf_undo_free(undo);
+	gpf_font_free(font);
+}
+
+/*
+ * Whether bold emboldens is in the font properties, so it is one undo with
+ * them, and a font without a bold variant gets bold-mono to say it does not.
+ */
+static void test_undo_bold_derive(void)
+{
+	struct gpf_font *font;
+	struct gpf_variant *mono;
+	struct gpf_undo *undo = gpf_undo_new();
+	struct gpf_family_meta meta;
+	enum gpf_variant_id id;
+	uint32_t code;
+
+	build_glyph(&font, &mono);
+	meta = font->meta;
+
+	CHECK(gpf_font_bold_derives(font), "a font without bold does not derive");
+
+	CHECK(!gpf_undo_family(undo, font, &meta, NULL, 1),
+	      "setting the same failed");
+	CHECK(!gpf_undo_can_undo(undo), "setting the same made an entry");
+
+	CHECK(!gpf_undo_family(undo, font, &meta, NULL, 0), "the set failed");
+	CHECK(font->variants[GPF_BOLD_MONO] &&
+	      !font->variants[GPF_BOLD_MONO]->derive_embolden,
+	      "bold-mono was not created with derive none");
+	CHECK(!gpf_font_bold_derives(font), "the font still derives");
+
+	/* a bold drawn later agrees with bold-mono */
+	CHECK(gpf_font_variant(font, GPF_BOLD, 1) &&
+	      !font->variants[GPF_BOLD]->derive_embolden,
+	      "a new bold does not follow bold-mono");
+
+	CHECK(gpf_undo(undo, font, &id, &code) == GPF_UNDO_FAMILY,
+	      "the change did not come back as a family entry");
+	CHECK(gpf_font_bold_derives(font) &&
+	      font->variants[GPF_BOLD]->derive_embolden,
+	      "undo did not put the derivation back");
+
+	CHECK(gpf_redo(undo, font, &id, &code) == GPF_UNDO_FAMILY,
+	      "redo did not come back as a family entry");
+	CHECK(!gpf_font_bold_derives(font) &&
+	      !font->variants[GPF_BOLD]->derive_embolden,
+	      "redo did not set derive none");
 
 	gpf_undo_free(undo);
 	gpf_font_free(font);
@@ -366,11 +416,11 @@ static void test_undo_authors(void)
 	gpf_authors_add(&authors, "2024", "John Doe", "john@example.org");
 	gpf_authors_del(&authors, 0);
 
-	CHECK(!gpf_undo_family(undo, font, &meta, font->authors),
+	CHECK(!gpf_undo_family(undo, font, &meta, font->authors, 1),
 	      "setting the same failed");
 	CHECK(!gpf_undo_can_undo(undo), "setting the same authors made an entry");
 
-	CHECK(!gpf_undo_family(undo, font, &meta, authors), "the set failed");
+	CHECK(!gpf_undo_family(undo, font, &meta, authors, 1), "the set failed");
 	CHECK(gpf_authors_same(font->authors, authors), "the set did not set");
 	CHECK(font->authors != authors, "the font took the caller's vector");
 
@@ -887,6 +937,7 @@ int main(void)
 	test_undo();
 	test_undo_overlay();
 	test_undo_family();
+	test_undo_bold_derive();
 	test_undo_authors();
 	test_undo_group();
 	test_undo_modified();

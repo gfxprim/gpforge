@@ -23,6 +23,8 @@ struct entry {
 	struct gpf_family_meta *meta;
 	/* and the authors, gp_vecs, before and after too */
 	struct gpf_author *authors[2];
+	/* and whether the bold variants embolden */
+	int bold_derive[2];
 };
 
 struct gpf_undo {
@@ -281,20 +283,32 @@ static int authors_set(struct gpf_font *font, const struct gpf_author *authors)
 
 int gpf_undo_family(struct gpf_undo *self, struct gpf_font *font,
                     const struct gpf_family_meta *meta,
-                    const struct gpf_author *authors)
+                    const struct gpf_author *authors, int bold_derive)
 {
 	struct entry entry = {.group = self->group};
 
+	bold_derive = !!bold_derive;
+
 	if (gpf_family_meta_same(&font->meta, meta) &&
-	    gpf_authors_same(font->authors, authors))
+	    gpf_authors_same(font->authors, authors) &&
+	    gpf_font_bold_derives(font) == bold_derive)
 		return 0;
 
 	entry.meta = malloc(2 * sizeof(*entry.meta));
 	entry.authors[0] = gpf_authors_dup(font->authors);
 	entry.authors[1] = gpf_authors_dup(authors);
+	entry.bold_derive[0] = gpf_font_bold_derives(font);
+	entry.bold_derive[1] = bold_derive;
 
 	if (!entry.meta || !entry.authors[0] || !entry.authors[1] ||
-	    authors_set(font, authors)) {
+	    gpf_font_bold_derives_set(font, bold_derive)) {
+		entry_clear(&entry);
+		return 1;
+	}
+
+	/* going back does not allocate, the variants are there by now */
+	if (authors_set(font, authors)) {
+		gpf_font_bold_derives_set(font, entry.bold_derive[0]);
 		entry_clear(&entry);
 		return 1;
 	}
@@ -398,6 +412,7 @@ static void apply(struct gpf_font *font, const struct entry *entry, int redo,
 	if (entry->meta) {
 		font->meta = entry->meta[redo];
 		authors_set(font, entry->authors[redo]);
+		gpf_font_bold_derives_set(font, entry->bold_derive[redo]);
 
 		if (*what == GPF_UNDO_NONE)
 			*what = GPF_UNDO_FAMILY;

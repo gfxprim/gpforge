@@ -1606,17 +1606,18 @@ static void create_font(void)
 	struct gpf_family_meta meta;
 	struct gpf_author *authors = NULL;
 	struct gpf_font *font;
-	int advance = 8;
+	int advance = 8, bold_derive = 1;
 
 	gpf_family_meta_guess(&meta, NULL, 12, 4, advance);
 
-	if (gpf_dialog_family(&meta, &authors, &advance)) {
+	if (gpf_dialog_family(&meta, &authors, &advance, &bold_derive)) {
 		gp_vec_free(authors);
 		return;
 	}
 
 	font = gpf_font_create(&meta, advance);
-	if (!font) {
+	if (!font || gpf_font_bold_derives_set(font, bold_derive)) {
+		gpf_font_free(font);
 		gp_vec_free(authors);
 		return;
 	}
@@ -1764,6 +1765,7 @@ static void edit_family(void)
 {
 	struct gpf_family_meta meta;
 	struct gpf_author *authors;
+	int bold_derive;
 
 	/* with no font open there is nothing to lose, so nothing is asked */
 	if (!gui.font) {
@@ -1772,19 +1774,21 @@ static void edit_family(void)
 	}
 
 	meta = gui.font->meta;
+	bold_derive = gpf_font_bold_derives(gui.font);
 
 	authors = gpf_authors_dup(gui.font->authors);
 	if (!authors)
 		return;
 
-	if (gpf_dialog_family(&meta, &authors, NULL))
+	if (gpf_dialog_family(&meta, &authors, NULL, &bold_derive))
 		goto out;
 
 	if (gpf_family_meta_same(&meta, &gui.font->meta) &&
-	    gpf_authors_same(authors, gui.font->authors))
+	    gpf_authors_same(authors, gui.font->authors) &&
+	    gpf_font_bold_derives(gui.font) == bold_derive)
 		goto out;
 
-	if (gpf_undo_family(gui.undo, gui.font, &meta, authors))
+	if (gpf_undo_family(gui.undo, gui.font, &meta, authors, bold_derive))
 		goto out;
 
 	family_changed();

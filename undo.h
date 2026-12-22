@@ -107,23 +107,26 @@ int gpf_undo_retarget(struct gpf_undo *self, struct gpf_font *font,
 void gpf_undo_commit(struct gpf_undo *self, struct gpf_font *font);
 
 /**
- * @brief Sets the font metadata and authors and saves the old ones into the
- *        undo journal.
+ * @brief Sets the font metadata, authors and bold derivation and saves the
+ *        old ones into the undo journal.
  *
- * Sets the family metadata and the authors, as one journal entry.
+ * Sets the family metadata, the authors and whether the bold variants
+ * embolden, as one journal entry.
  *
- * The call is a no-op if both are the same as the font's.
+ * The call is a no-op if all of them are the same as the font's.
  *
  * @param self An undo journal.
  * @param font A font family.
  * @param meta New font family metadata.
  * @param authors New gp_vec of authors, copied, may be NULL for none.
+ * @param bold_derive Whether the bold variants embolden, see
+ *                    gpf_font_bold_derives_set().
  *
  * @return Non-zero on an allocation failure.
  */
 int gpf_undo_family(struct gpf_undo *self, struct gpf_font *font,
                     const struct gpf_family_meta *meta,
-                    const struct gpf_author *authors);
+                    const struct gpf_author *authors, int bold_derive);
 
 /**
  * @brief Undo type.

@@ -21,6 +21,10 @@
  * It is the new font dialog as well: the same numbers are what a font starts
  * from, plus the advance of the mono cell, which a font that has glyphs cannot
  * change here — every glyph carries its own, so it is shown and greyed out.
+ *
+ * The bold checkbox is whether the bold variants embolden the glyphs they do
+ * not draw, off for a font too small to have bold letters, which then has
+ * bold the same as the regular weight.
  */
 #ifndef GPFORGE_DIALOG_FAMILY_H
 #define GPFORGE_DIALOG_FAMILY_H
@@ -39,10 +43,12 @@
  *                the answer, so the caller passes a copy.
  * @param advance The mono advance, both in and out, or NULL when editing an
  *                existing font.
+ * @param bold_derive Whether the bold variants embolden, both in and out.
  * @return Zero when the user accepted the dialog, non-zero when it was
- *         cancelled; meta and advance are left alone then.
+ *         cancelled; meta, advance and bold_derive are left alone then.
  */
 int gpf_dialog_family(struct gpf_family_meta *meta,
-                      struct gpf_author **authors, int *advance);
+                      struct gpf_author **authors, int *advance,
+                      int *bold_derive);
 
 #endif /* GPFORGE_DIALOG_FAMILY_H */

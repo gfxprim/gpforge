@@ -8,6 +8,7 @@
 #include <string.h>
 #include <ctype.h>
 
+#include <core/gp_common.h>
 #include <utils/gp_vec.h>
 #include <utils/gp_vec_str.h>
 
@@ -203,7 +204,9 @@ struct gpf_variant *gpf_font_variant(struct gpf_font *self,
 
 	variant->id = id;
 	variant->spacing_mono = (id == GPF_MONO || id == GPF_BOLD_MONO);
-	variant->derive_embolden = (id == GPF_BOLD_MONO || id == GPF_BOLD);
+
+	if (id == GPF_BOLD_MONO || id == GPF_BOLD)
+		variant->derive_embolden = gpf_font_bold_derives(self);
 
 	self->variants[id] = variant;
 
@@ -219,6 +222,25 @@ int gpf_font_bold_derives(const struct gpf_font *self)
 		return self->variants[GPF_BOLD]->derive_embolden;
 
 	return 1;
+}
+
+int gpf_font_bold_derives_set(struct gpf_font *self, int derive)
+{
+	enum gpf_variant_id ids[] = {GPF_BOLD_MONO, GPF_BOLD};
+	unsigned int i;
+
+	if (!derive && !self->variants[GPF_BOLD_MONO] &&
+	    !self->variants[GPF_BOLD]) {
+		if (!gpf_font_variant(self, GPF_BOLD_MONO, 1))
+			return 1;
+	}
+
+	for (i = 0; i < GP_ARRAY_SIZE(ids); i++) {
+		if (self->variants[ids[i]])
+			self->variants[ids[i]]->derive_embolden = !!derive;
+	}
+
+	return 0;
 }
 
 /*

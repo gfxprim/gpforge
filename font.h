@@ -402,8 +402,9 @@ int gpf_family_meta_same(const struct gpf_family_meta *a,
 /**
  * @brief Returns a font variant.
  *
- * A newly allocated variant is empty, has spacing_mono set for the mono
- * variants and derive_embolden set for the bold ones.
+ * A newly allocated variant is empty and has spacing_mono set for the mono
+ * variants.  A bold one has derive_embolden as gpf_font_bold_derives() says,
+ * so the two bold variants agree.
  *
  * @param self A font.
  * @param id A variant id.
@@ -422,6 +423,18 @@ struct gpf_variant *gpf_font_variant(struct gpf_font *self,
  *         font too small to have bold letters.
  */
 int gpf_font_bold_derives(const struct gpf_font *self);
+
+/**
+ * @brief Sets whether the bold variants embolden what they do not draw.
+ *
+ * Sets derive_embolden on the bold variants the font has.  A font without one
+ * gets bold-mono when the answer is no, since that is where it is written.
+ *
+ * @param self A font.
+ * @param derive Whether the bold variants embolden.
+ * @return Non-zero on an allocation failure, the font is unchanged then.
+ */
+int gpf_font_bold_derives_set(struct gpf_font *self, int derive);
 
 /**
  * @brief Returns the number of glyph entries in a variant.

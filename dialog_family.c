@@ -22,13 +22,14 @@ static const char *dialog_json =
 "     \"rows\": 6,\n"
 "     \"widgets\": [\n"
 /* the grids fill column by column, so the labels come first */
-"      {\"cols\": 2, \"rows\": 4, \"uniform\": false, \"border\": \"none\",\n"
+"      {\"cols\": 2, \"rows\": 5, \"uniform\": false, \"border\": \"none\",\n"
 "       \"widgets\": [\n"
 "        {\"type\": \"label\", \"text\": \"family\", \"halign\": \"right\"},\n"
 "        {\"type\": \"label\", \"text\": \"subfamily\", \"halign\": \"right\"},\n"
 "        {\"type\": \"label\", \"text\": \"license\", \"halign\": \"right\"},\n"
 "        {\"type\": \"label\", \"text\": \"default glyph U+\",\n"
 "         \"halign\": \"right\"},\n"
+"        {},\n"
 "        {\"type\": \"tbox\", \"uid\": \"family\", \"len\": 24,\n"
 "         \"halign\": \"fill\", \"focused\": true, \"on_event\": \"check\"},\n"
 "        {\"type\": \"tbox\", \"uid\": \"subfamily\", \"len\": 24,\n"
@@ -36,7 +37,9 @@ static const char *dialog_json =
 "        {\"type\": \"tbox\", \"uid\": \"license\", \"len\": 24,\n"
 "         \"halign\": \"fill\"},\n"
 "        {\"type\": \"tbox\", \"uid\": \"default_glyph\", \"len\": 6,\n"
-"         \"tattr\": \"mono\", \"halign\": \"left\"}\n"
+"         \"tattr\": \"mono\", \"halign\": \"left\"},\n"
+"        {\"type\": \"checkbox\", \"uid\": \"bold_derive\",\n"
+"         \"label\": \"embolden glyphs automatically\", \"halign\": \"left\"}\n"
 "       ]\n"
 "      },\n"
 "      {\"cols\": 2, \"uniform\": true, \"border\": \"none\",\n"
@@ -521,7 +524,8 @@ static void load_advance(const int *advance)
 	gp_widget_disabled_set(widget, 1);
 }
 
-static void load(const struct gpf_family_meta *meta, const int *advance)
+static void load(const struct gpf_family_meta *meta, const int *advance,
+                 int bold_derive)
 {
 	gp_widget *widget;
 	size_t i;
@@ -555,6 +559,10 @@ static void load(const struct gpf_family_meta *meta, const int *advance)
 		gp_widget_tbox_filter_set(widget, GP_TBOX_FILTER_HEX);
 	}
 
+	widget = gp_widget_by_uid(uids, "bold_derive", GP_WIDGET_CHECKBOX);
+	if (widget)
+		gp_widget_bool_set(widget, bold_derive);
+
 	measure_enable("x_height_m", GPF_MEASURE_X_HEIGHT);
 	measure_enable("cap_height_m", GPF_MEASURE_CAP_HEIGHT);
 	measure_enable("ch_width_m", GPF_MEASURE_CH_WIDTH);
@@ -562,8 +570,10 @@ static void load(const struct gpf_family_meta *meta, const int *advance)
 	load_advance(advance);
 }
 
-static void store(struct gpf_family_meta *meta, int *advance)
+static void store(struct gpf_family_meta *meta, int *advance,
+                  int *bold_derive)
 {
+	gp_widget *widget;
 	size_t i;
 
 	for (i = 0; i < FIELDS; i++) {
@@ -582,10 +592,15 @@ static void store(struct gpf_family_meta *meta, int *advance)
 
 	if (advance && spinner("advance"))
 		*advance = spinner_val("advance");
+
+	widget = gp_widget_by_uid(uids, "bold_derive", GP_WIDGET_CHECKBOX);
+	if (widget)
+		*bold_derive = gp_widget_bool_get(widget);
 }
 
 int gpf_dialog_family(struct gpf_family_meta *meta,
-                      struct gpf_author **edit_authors, int *advance)
+                      struct gpf_author **edit_authors, int *advance,
+                      int *bold_derive)
 {
 	gp_dialog dialog = {};
 	gp_widget_json_callbacks callbacks = {
@@ -613,11 +628,11 @@ int gpf_dialog_family(struct gpf_family_meta *meta,
 		gp_widget_frame_title_set(frame, creating ? "New font" :
 		                                            "Font properties");
 
-	load(meta, advance);
+	load(meta, advance, *bold_derive);
 	check();
 
 	if (gp_dialog_run(&dialog) == GP_DIALOG_YES) {
-		store(meta, advance);
+		store(meta, advance, bold_derive);
 		ret = 0;
 	}
 
