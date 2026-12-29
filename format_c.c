@@ -36,6 +36,7 @@ static const struct range ranges[] = {
 	{0x0400, 0x045f, "cyrilic", "GP_UCODE_CYRILIC"},
 	{0x2018, 0x2037, "punctuation", "GP_UCODE_PUNCTUATION"},
 	{0x2070, 0x208e, "subsuper", "GP_UCODE_SUB_SUPER"},
+	{0x20a0, 0x20cf, "currency", "GP_UCODE_CURRENCY"},
 	{0x2190, 0x21ff, "arrows", "GP_UCODE_ARROWS"},
 	{0x2500, 0x257f, "box", "GP_UCODE_BOX"},
 	{0x25a0, 0x25ff, "geometric", "GP_UCODE_GEOMETRIC"},
