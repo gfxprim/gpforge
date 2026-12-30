@@ -44,7 +44,7 @@ struct gpf_ucode_block {
 /**
  * @brief The number of blocks in gpf_ucode_blocks, the terminator included.
  */
-#define GPF_UCODE_BLOCKS 171
+#define GPF_UCODE_BLOCKS 172
 
 /**
  * @brief A NULL name terminated array of unicode blocks.

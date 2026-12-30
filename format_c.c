@@ -50,6 +50,7 @@ static const struct range ranges[] = {
 	{0x1f650, 0x1f67f, "ornamental_dingbats", "GP_UCODE_ORNAMENTAL_DINGBATS"},
 	{0x1f680, 0x1f6ff, "transport", "GP_UCODE_TRANSPORT"},
 	{0x1f900, 0x1f9ff, "sup_pictographs", "GP_UCODE_SUP_PICTOGRAPHS"},
+	{0xf0000, 0xf003f, "private_icons", "GP_UCODE_PRIVATE_ICONS"},
 	{}
 };
 

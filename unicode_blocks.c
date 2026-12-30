@@ -187,6 +187,7 @@ const struct gpf_ucode_block gpf_ucode_blocks[GPF_UCODE_BLOCKS] = {
 	{0x1f650, 0x1f67f, "Ornamental Dingbats", 0, 0},
 	{0x1f680, 0x1f6ff, "Transport and Map Symbols", 0, 0},
 	{0x1f900, 0x1f9ff, "Supplemental Symbols and Pictographs", 0, 0},
+	{0xf0000, 0xf00ff, "Supplementary Private Use Area-A", 0, 0},
 	{}
 };
 
