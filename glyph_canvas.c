@@ -122,22 +122,10 @@ static int hit(const struct canvas *self, int x, int y, int *col, int *height)
 	return 0;
 }
 
-/*
- * The canvas is drawn on gpf_gui_back_color() and the grid in the other one of
- * the foreground and the background colors.
- */
-static gp_pixel grid_color(const gp_widget_render_ctx *ctx)
-{
-	if (gui.glyph_canvas && gui.glyph_canvas->focused)
-		return gp_widgets_color(ctx, GP_WIDGETS_COL_BG);
-
-	return gp_widgets_color(ctx, GP_WIDGETS_COL_FG);
-}
-
 static void draw_grid(const struct canvas *self, gp_pixmap *p,
                       const gp_widget_render_ctx *ctx)
 {
-	gp_pixel col = grid_color(ctx);
+	gp_pixel col = gp_widgets_color(ctx, GP_WIDGETS_COL_GRID_MAJ);
 	int i;
 
 	if (self->zoom < 4)
@@ -156,10 +144,6 @@ static void draw_guides(const struct canvas *self, gp_pixmap *p,
 	struct gpf_font *font = gui.font;
 	gp_pixel base = gp_widgets_color(ctx, GP_WIDGETS_COL_BLUE);
 	gp_pixel adv = gp_widgets_color(ctx, GP_WIDGETS_COL_GREEN);
-	/*
-	 * The pixel grid is drawn in the secondary colour now, so the metric
-	 * references need one of their own or they disappear into it.
-	 */
 	gp_pixel hint = gp_widgets_color(ctx, GP_WIDGETS_COL_RED);
 	int x0 = cx(self, self->left), x1 = cx(self, self->right);
 	int y0 = cy(self, self->top), y1 = cy(self, self->bottom);
