@@ -98,7 +98,7 @@ static void draw_rules(gp_pixmap *p, const gp_text_style *style, int x, int y,
                        const char *str, gp_pixel fg)
 {
 	int baseline = y + (int)gp_text_ascent(style);
-	unsigned int w = gp_text_wbbox(style, str);
+	unsigned int w = gp_text_width(style, GP_TEXT_BOX, str);
 
 	if (gui.rule_underline) {
 		draw_rule(p, style, x, baseline, w, GP_TEXT_DECOR_UNDERLINE,

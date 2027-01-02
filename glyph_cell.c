@@ -15,7 +15,7 @@ void gpf_glyph_cell_init(struct gpf_glyph_cell *self,
 {
 	struct gpf_font *font = gui.font;
 	unsigned int glyph_w = font->meta.em ? (unsigned int)font->meta.em : 8;
-	unsigned int label_w = gp_text_wbbox(ctx->font_mono, "0000");
+	unsigned int label_w = gp_text_width(ctx->font_mono, GP_TEXT_BOX, "0000");
 	unsigned int line_h, fixed;
 	int top, bottom;
 

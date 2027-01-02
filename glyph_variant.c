@@ -30,12 +30,12 @@ static const char *fit_label(const gp_widget_render_ctx *ctx,
 {
 	const char *name = gpf_variant_name(id);
 
-	if (gp_text_wbbox(ctx->font, name) <= cell_w)
+	if (gp_text_width(ctx->font, GP_TEXT_BOX, name) <= cell_w)
 		return name;
 
 	name = short_names[id];
 
-	if (gp_text_wbbox(ctx->font, name) <= cell_w)
+	if (gp_text_width(ctx->font, GP_TEXT_BOX, name) <= cell_w)
 		return name;
 
 	return NULL;
